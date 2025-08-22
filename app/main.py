@@ -8,7 +8,7 @@ def main():
     data = conn.recv(1024)
     message_bytes = data[:4]
 
-    corr_byte = data[8:16]
+    corr_byte = data[8:12]
     conn.send(message_bytes + corr_byte)
     conn.close()
 
