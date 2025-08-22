@@ -19,7 +19,7 @@ def main():
         conn.sendall(message_bytes + corr_bytes + error_bytes)
 
     else:
-        error_code = 32
+        error_code = 35
         error_bytes = int.to_bytes(error_code, 2, "big")
         conn.sendall(message_bytes + corr_bytes + error_bytes)
     conn.close()
