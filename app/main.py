@@ -15,8 +15,10 @@ def main():
 
     if int.from_bytes(version_bytes, "big") == 4:
         error_code = 0
+        api_key = 18
         error_bytes = int.to_bytes(error_code, 2, "big")
-        conn.sendall(message_bytes + corr_bytes + error_bytes)
+        api_key_bytes = int.to_bytes(api_key, 2, "big")
+        conn.sendall(message_bytes + corr_bytes + error_bytes + api_key_bytes)
 
     else:
         error_code = 35
