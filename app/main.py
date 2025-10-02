@@ -13,15 +13,17 @@ def main():
     array_length = 1 + 1
     api_key = 18
     min_supported_ver = 0
-    max_supporter_ver = 4
+    max_supported_ver = 4
 
     error_bytes = int.to_bytes(error_code, 2, "big")
     array_length_bytes = int.to_bytes(array_length, 1, "big")
     api_key_bytes = int.to_bytes(api_key, 2, "big")
     min_supported_ver_bytes = int.to_bytes(min_supported_ver, 2, "big")
-    max_supporter_ver_bytes = int.to_bytes(max_supporter_ver, 2, "big")
-    
-    body = corr_bytes + error_bytes + array_length_bytes +  api_key_bytes + min_supported_ver_bytes + max_supporter_ver_bytes + b'\x00'
+    max_supported_ver_bytes = int.to_bytes(max_supported_ver, 2, "big")
+    throttle_time_bytes = int.to_bytes(0, 4, "big")
+    tagged_field_bytes = int.to_bytes(0, 1, "big")
+
+    body = corr_bytes + error_bytes + array_length_bytes +  api_key_bytes + min_supported_ver_bytes + max_supported_ver_bytes + b'\x00' + throttle_time_bytes + tagged_field_bytes
     response_message_bytes = int.to_bytes(len(body), 4, "big")
     
     response = response_message_bytes + body
