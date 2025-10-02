@@ -10,7 +10,7 @@ def main():
     print(f'Received request with correlation ID: {int.from_bytes(corr_bytes, "big")}')
 
     error_code = 0
-    array_length = 1
+    array_length = 1 + 1
     api_key = 18
     min_supported_ver = 0
     max_supporter_ver = 4
@@ -26,6 +26,6 @@ def main():
     
     response = response_message_bytes + body
     conn.sendall(response)
-    
+
 if __name__ == "__main__":
     main()
