@@ -46,10 +46,12 @@ def main():
                     sel.register(conn, selectors.EVENT_READ, data="client_connection")
                 else:
                     data = key.fileobj.recv(1024)
-                    response = response_message(data)
-                    key.fileobj.sendall(response)
-                    key.fileobj.close()
-                    sel.unregister(key)
+                    if data:
+                        response = response_message(data)
+                        key.fileobj.sendall(response)
+                    else:
+                        sel.unregister(key.fileobj)
+                        key.fileobj.close()
                 
     except KeyboardInterrupt:
         print("Caught keyboard interrupt, exiting")
