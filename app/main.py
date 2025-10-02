@@ -6,10 +6,14 @@ def main():
 
     data = conn.recv(1024)
 
+    version_bytes = data[6:8]
     corr_bytes = data[8:12]
+
+    version = int.from_bytes(version_bytes, "big")
+    
     print(f'Received request with correlation ID: {int.from_bytes(corr_bytes, "big")}')
 
-    error_code = 0
+    error_code = 0 if version <= 4 else 35
     array_length = 1 + 1
     api_key = 18
     min_supported_ver = 0
