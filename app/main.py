@@ -1,11 +1,9 @@
 import socket  # noqa: F401
+import selectors
 
-def main():
-    server = socket.create_server(("localhost", 9092))
-    conn, addr = server.accept()
+sel = selectors.DefaultSelector()
 
-    data = conn.recv(1024)
-
+def response_message(data):
     version_bytes = data[6:8]
     corr_bytes = data[8:12]
 
@@ -29,9 +27,34 @@ def main():
 
     body = corr_bytes + error_bytes + array_length_bytes +  api_key_bytes + min_supported_ver_bytes + max_supported_ver_bytes + b'\x00' + throttle_time_bytes + tagged_field_bytes
     response_message_bytes = int.to_bytes(len(body), 4, "big")
-    
-    response = response_message_bytes + body
-    conn.sendall(response)
+
+    return response_message_bytes + body
+
+def main():
+    server = socket.create_server(("localhost", 9092))
+    server.setblocking(False)
+    sel.register(server, selectors.EVENT_READ, data=None)
+
+    try:
+        while True:
+            queued_conns = sel.select(60)
+
+            for key, mask in queued_conns:
+                if key.data is None:
+                    conn, _ = key.fileobj.accept()
+                    conn.setblocking(False)
+                    sel.register(conn, selectors.EVENT_READ, data="client_connection")
+                else:
+                    data = key.fileobj.recv(1024)
+                    response = response_message(data)
+                    key.fileobj.sendall(response)
+                    key.fileobj.close()
+                    sel.unregister(key)
+                
+    except KeyboardInterrupt:
+        print("Caught keyboard interrupt, exiting")
+    finally:
+        sel.close()
 
 if __name__ == "__main__":
     main()
