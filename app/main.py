@@ -3,12 +3,39 @@ import selectors
 
 sel = selectors.DefaultSelector()
 
-def response_message(data):
+def response_message_partition(data):
+    corr_bytes = data[8:12]
+    topic_length_byte = data[27]
+    topic_bytes = data[28:31]
+
+    print(f'Received request with correlation ID: {int.from_bytes(corr_bytes, "big")}')
+
+    error_code = 3
+    array_length = 1 + 1
+    partitions_array_length = 0 + 1
+    topic_authorized_operations_bytes = b'\x00\x00\x0d\xf8' 
+    cursor = -1
+
+    array_length_bytes = int.to_bytes(array_length, 1, "big")
+    throttle_time_bytes = int.to_bytes(0, 4, "big")
+    error_bytes = int.to_bytes(error_code, 2, "big")
+    topic_id_bytes = int.to_bytes(0, 16, "big")
+    is_internal_byte = bool.to_bytes(False, 1, "big")
+    partition_array_bytes = int.to_bytes(partitions_array_length, 1, "big")
+    cursor_bytes = int.to_bytes(cursor, 1, "big")
+
+    body = (corr_bytes + b'\x00' + throttle_time_bytes + array_length_bytes + error_bytes +
+            topic_length_byte + topic_bytes + topic_id_bytes + is_internal_byte + partition_array_bytes +
+            topic_authorized_operations_bytes + b'\x00' + cursor_bytes + b'\x00')
+
+    response_message_bytes = int.to_bytes(len(body), 4, "big")
+    return response_message_bytes + body
+
+def response_message_api_v4(data):
     version_bytes = data[6:8]
     corr_bytes = data[8:12]
 
     version = int.from_bytes(version_bytes, "big")
-    
     print(f'Received request with correlation ID: {int.from_bytes(corr_bytes, "big")}')
 
     error_code = 0 if version <= 4 else 35
@@ -54,7 +81,7 @@ def main():
                 else:
                     data = key.fileobj.recv(1024)
                     if data:
-                        response = response_message(data)
+                        response = response_message_api_v4(data)
                         key.fileobj.sendall(response)
                     else:
                         sel.unregister(key.fileobj)
