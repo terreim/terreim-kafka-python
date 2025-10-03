@@ -81,7 +81,7 @@ def main():
                 else:
                     data = key.fileobj.recv(1024)
                     if data:
-                        response = response_message_api_v4(data)
+                        response = response_message_partition(data)
                         key.fileobj.sendall(response)
                     else:
                         sel.unregister(key.fileobj)
