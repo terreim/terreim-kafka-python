@@ -16,7 +16,8 @@ def response_message_partition(data):
     topic_authorized_operations_bytes = b'\x00\x00\x0d\xf8' 
 
     tag_buffer_byte = b'\x00'
-    cursor_payload = b'' if (cursor_byte := b'\xff') else cursor_byte + tag_buffer_byte
+    cursor_byte = b'\xff'
+    cursor_payload = cursor_byte + tag_buffer_byte
 
     array_length_byte = int.to_bytes(array_length, 1, "big")
     throttle_time_bytes = int.to_bytes(0, 4, "big")
