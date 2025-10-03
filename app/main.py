@@ -17,14 +17,14 @@ def response_message_partition(data):
     cursor_byte = b'\xff'
     tag_buffer_byte = b'\x00'
 
-    array_length_bytes = int.to_bytes(array_length, 1, "big")
+    array_length_byte = int.to_bytes(array_length, 1, "big")
     throttle_time_bytes = int.to_bytes(0, 4, "big")
     error_bytes = int.to_bytes(error_code, 2, "big")
     topic_id_bytes = int.to_bytes(0, 16, "big")
     is_internal_byte = bool.to_bytes(False, 1, "big")
     partition_array_bytes = int.to_bytes(partitions_array_length, 1, "big")
 
-    body = (corr_bytes + tag_buffer_byte + throttle_time_bytes + array_length_bytes + error_bytes +
+    body = (corr_bytes + tag_buffer_byte + throttle_time_bytes + array_length_byte + error_bytes +
             topic_length_byte + topic_bytes + topic_id_bytes + is_internal_byte + partition_array_bytes +
             topic_authorized_operations_bytes + tag_buffer_byte + cursor_byte + tag_buffer_byte)
 
