@@ -14,8 +14,8 @@ def response_message_partition(data):
     array_length = 1 + 1
     partitions_array_length = 0 + 1
     topic_authorized_operations_bytes = b'\x00\x00\x0d\xf8' 
-    cursor_byte = b'\xff'
     tag_buffer_byte = b'\x00'
+    cursor_payload = b'' if (cursor_byte := b'\xff') else cursor_byte + tag_buffer_byte
 
     array_length_byte = int.to_bytes(array_length, 1, "big")
     throttle_time_bytes = int.to_bytes(0, 4, "big")
@@ -26,7 +26,7 @@ def response_message_partition(data):
 
     body = (corr_bytes + tag_buffer_byte + throttle_time_bytes + array_length_byte + error_bytes +
             topic_length_byte + topic_bytes + topic_id_bytes + is_internal_byte + partition_array_bytes +
-            topic_authorized_operations_bytes + tag_buffer_byte + cursor_byte + tag_buffer_byte)
+            topic_authorized_operations_bytes + tag_buffer_byte + cursor_payload)
 
     response_message_bytes = int.to_bytes(len(body), 4, "big")
     return response_message_bytes + body
