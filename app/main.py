@@ -5,7 +5,7 @@ sel = selectors.DefaultSelector()
 
 def response_message_partition(data):
     corr_bytes = data[8:12]
-    topic_length_byte = data[27]
+    topic_length_byte = data[27:28]
     topic_bytes = data[28:31]
 
     print(f'Received request with correlation ID: {int.from_bytes(corr_bytes, "big")}')
