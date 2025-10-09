@@ -1,0 +1,102 @@
+import kafka_interface as ki
+from helper_functions import Helper
+
+class Encoder(Helper): 
+    def __init__(self, data: ki.ApiVersionsResponse | ki.DescribeTopicPartitionsResponse):
+        super().__init__(data)
+        self.data = data
+        self.tag_buffer = b'\x00'
+
+    def _encode_response_header(self) -> ki.ResponseHeader:
+        """
+         Response Header (v0)
+            - Correlation ID -> 4-byte integer
+        """
+        encoded_correlation_id = self._encode_int32(self.data.header.correlation_id)
+        return ki.ResponseHeader(correlation_id=encoded_correlation_id)
+
+    def _encode_api_versions_response(self, header=ki.ResponseHeader):
+        """
+        Response Header (v0)
+        - Correlation ID -> 4-byte integer
+        ApiVersions Response Body (v4)
+            - Error Code -> 2-byte integer
+            - API Versions Array
+                + Array Length -> API Versions array + 1, encoded as an unsigned varint of 1 byte
+            - API Versions -> List
+                + API Key -> 2-byte integer
+                + Min Supported API Version -> 2-byte integer
+                + Max Supported API Version -> 2-byte integer
+                + Tag Buffer -> single byte 0x00
+            - Throttle Time -> 4-byte integer
+            - Tag Buffer -> single byte 0x00
+        """
+        error_code = self._encode_int16(self.data.error_code)
+        array_length = self._encode_varint(len(self.data.api_versions) + 1)
+        api_versions_list = b''
+        for version in self.data.api_versions:
+            api_key = self._encode_int16(version.api_key)
+            min_version = self._encode_int16(version.min_version)
+            max_version = self._encode_int16(version.max_version)
+
+            api_versions_list += (api_key + min_version + max_version + self.tag_buffer)
+        throttle_time = self._encode_int32(self.data.throttle_time)
+
+        body = error_code + array_length + api_versions_list + throttle_time + self.tag_buffer
+        message = header.correlation_id + body
+        message_size = len(message)
+        av_response = self._encode_int32(message_size) + message
+
+        return av_response
+
+    def _encode_describe_topic_partition_response(self, header=ki.ResponseHeader):
+        """     
+        Response Header (v1)
+        - Correlation ID -> 4-byte integer
+        - Tag buffer -> single byte 0x00
+         DescribeTopicPartitions Response Body (v0)
+            - Throttle Time -> 4-byte integer
+            - Topics Array
+                - Array Length -> topics array + 1, encoded as an unsigned varint of 1 byte
+            - Topics -> List
+                - Error Code -> 2-byte integer
+                - Topic Name        
+                    - Length -> topic name + 1, encoded as an unsigned varint of 1 byte
+                    - Contents -> string encoded in UTF-8 of variable length
+                - Topic ID -> 16-byte UUID
+                - Is Internal -> boolean of 1 byte
+                - Partitions Array -> COMPACT_ARRAY of partitions, length + 1 encoded as an unsigned varint of 1 byte
+                - Topic Authorized Operations -> 4-byte integer (bitfield)
+                - Tag Buffer -> single byte 0x00
+            - Next Cursor -> nullable field of 1 byte
+            - Tag Buffer -> single byte 0x00
+        """
+        throttle_time = self._encode_int32(self.data.throttle_time)
+        topic_array_length = self._encode_varint(len(self.data.topics))
+        topics_list = b''
+        for topic in self.data.topics:
+            error_code = self._encode_int16(topic.error_code)
+            topic_name_length = self._encode_varint(len(topic.name) + 1)
+            topic_name = self._encode_string(topic.name)
+            is_internal = self._encode_boolean(topic.is_internal, 1)
+            partition_array_length = self._encode_varint(len(topic.partitions) + 1)
+            topic_authorized_operations = self._encode_int32(topic.topic_authorized_operations)
+
+            topics_list += (error_code + topic_name_length + topic_name + is_internal + partition_array_length + topic_authorized_operations + self.tag_buffer)
+        cursor = self.data.cursor
+
+        body = throttle_time + topic_array_length + topics_list + cursor + self.tag_buffer
+        message = header.correlation_id + self.tag_buffer + body
+        message_size = len(message)
+        dtp_response = self._encode_int32(message_size) + message
+
+        return dtp_response
+
+    def encode(self):
+        # self.encode_offset = 4 # 4 bytes of message_size
+        response_header = self._encode_response_header()
+
+        if isinstance(self.data, ki.ApiVersionsResponse):
+            return self._encode_api_versions_response(response_header)
+        elif isinstance(self.data, ki.DescribeTopicPartitionsResponse):
+            return self._encode_describe_topic_partition_response(response_header)
