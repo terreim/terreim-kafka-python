@@ -1,9 +1,9 @@
 import socket  # noqa: F401
 import selectors
 import uuid
-import kafka_interface as ki
-from request_decoder import Decoder
-from response_encoder import Encoder
+import app.kafka_interface as ki
+from app.request_decoder import Decoder
+from app.response_encoder import Encoder
 
 sel = selectors.DefaultSelector()
 
