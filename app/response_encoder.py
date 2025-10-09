@@ -72,7 +72,7 @@ class Encoder(Helper):
             - Tag Buffer -> single byte 0x00
         """
         throttle_time = self._encode_int32(self.data.throttle_time)
-        topic_array_length = self._encode_varint(len(self.data.topics))
+        topic_array_length = self._encode_varint(len(self.data.topics) + 1)
         topics_list = b''
         for topic in self.data.topics:
             error_code = self._encode_int16(topic.error_code)
