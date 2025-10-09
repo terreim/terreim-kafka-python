@@ -78,11 +78,12 @@ class Encoder(Helper):
             error_code = self._encode_int16(topic.error_code)
             topic_name_length = self._encode_varint(len(topic.name) + 1)
             topic_name = self._encode_string(topic.name)
+            topic_id = self._encode_bytes(topic.topic_id, 16)
             is_internal = self._encode_boolean(topic.is_internal, 1)
             partition_array_length = self._encode_varint(len(topic.partitions) + 1)
             topic_authorized_operations = self._encode_int32(topic.topic_authorized_operations)
 
-            topics_list += (error_code + topic_name_length + topic_name + is_internal + partition_array_length + topic_authorized_operations + self.tag_buffer)
+            topics_list += (error_code + topic_name_length + topic_name + topic_id + is_internal + partition_array_length + topic_authorized_operations + self.tag_buffer)
         cursor = self.data.cursor
 
         body = throttle_time + topic_array_length + topics_list + cursor + self.tag_buffer
