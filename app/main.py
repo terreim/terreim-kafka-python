@@ -58,7 +58,7 @@ def main():
 
                                         response_topics.append(ki.ResponseTopic(error_code=0,
                                                                                 name=topic.topic_name,
-                                                                                topic_id=topic.topic_name,
+                                                                                topic_id=uuid.uuid1(0),
                                                                                 is_internal=False,
                                                                                 partitions=[response_partition],
                                                                                 topic_authorized_operations=0b0000110111111000))  
