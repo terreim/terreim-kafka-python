@@ -53,8 +53,8 @@ def main():
                                                                                partition_index=0,
                                                                                leader_id=0,
                                                                                leader_epoch=0,
-                                                                               replica_nodes=[0],
-                                                                               isr_nodes=[0])
+                                                                               replica_nodes=[],
+                                                                               isr_nodes=[])
 
                                         response_topics.append(ki.ResponseTopic(error_code=0,
                                                                                 name=topic.topic_name,

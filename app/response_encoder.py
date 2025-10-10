@@ -109,18 +109,36 @@ class Encoder(Helper):
                 leader_id = self._encode_int32(partition.leader_id)
                 leader_epoch = self._encode_int32(partition.leader_epoch)
                 replica_nodes_length = self._encode_varint(len(partition.replica_nodes))
-                replica_node = self._encode_int32(partition.replica_nodes[0])
+                replica_node = self._encode_int32(partition.replica_nodes) if len(partition.replica_nodes) > 0 else b''
                 isr_nodes_length = self._encode_varint(len(partition.isr_nodes))
-                isr_node = self._encode_int32(partition.isr_nodes[0])
+                isr_node = self._encode_int32(partition.isr_nodes) if len(partition.isr_nodes) > 0 else b''
                 eligible_leader_replicas_length = self._encode_varint(1)
                 last_known_elr_length = self._encode_varint(1)
                 offline_replicas_length = self._encode_varint(1)
-
-                partitions_array += (partition_error_code + partition_index + leader_id + leader_epoch + replica_nodes_length + replica_node + isr_nodes_length + isr_node + eligible_leader_replicas_length + last_known_elr_length + offline_replicas_length + self.tag_buffer)
+                partitions_array += (partition_error_code + 
+                                     partition_index + 
+                                     leader_id + 
+                                     leader_epoch + 
+                                     replica_nodes_length + 
+                                     replica_node + 
+                                     isr_nodes_length + 
+                                     isr_node + 
+                                     eligible_leader_replicas_length + 
+                                     last_known_elr_length + 
+                                     offline_replicas_length + 
+                                     self.tag_buffer)
 
             topic_authorized_operations = self._encode_int32(topic.topic_authorized_operations)
-
-            topics_list += (error_code + topic_name_length + topic_name + topic_id + is_internal + partition_array_length + partitions_array + topic_authorized_operations + self.tag_buffer)
+            topics_list += (error_code + 
+                            topic_name_length + 
+                            topic_name + 
+                            topic_id + 
+                            is_internal + 
+                            partition_array_length + 
+                            partitions_array + 
+                            topic_authorized_operations + 
+                            self.tag_buffer)
+        
         cursor = self.data.cursor
 
         body = throttle_time + topic_array_length + topics_list + cursor + self.tag_buffer
