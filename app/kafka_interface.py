@@ -50,7 +50,12 @@ class DescribeTopicPartitionsRequest:
 
 @dataclass
 class ResponsePartition:
-    pass
+    error_code: int
+    partition_index: int
+    leader_id: int
+    leader_epoch: int
+    replica_nodes: List[int]
+    isr_nodes: List[int]
 
 @dataclass
 class ResponseTopic:

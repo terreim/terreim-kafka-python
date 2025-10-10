@@ -47,12 +47,20 @@ def main():
                                 case 75:  
                                     response_header = ki.ResponseHeader(correlation_id=request_object.header.correlation_id)
                                     response_topics = []
+                                    
                                     for topic in request_object.topics:
-                                        response_topics.append(ki.ResponseTopic(error_code=3,
+                                        response_partition = ki.ResponsePartition(error_code=0,
+                                                                               partition_index=0,
+                                                                               leader_id=0,
+                                                                               leader_epoch=0,
+                                                                               replica_nodes=[0],
+                                                                               isr_nodes=[0])
+
+                                        response_topics.append(ki.ResponseTopic(error_code=0,
                                                                                 name=topic.topic_name,
-                                                                                topic_id=uuid.UUID(int=0),
+                                                                                topic_id=topic.topic_name,
                                                                                 is_internal=False,
-                                                                                partitions=[], # Empty for now
+                                                                                partitions=[response_partition],
                                                                                 topic_authorized_operations=0b0000110111111000))  
                                     
                                     response_object = ki.DescribeTopicPartitionsResponse(header=response_header,

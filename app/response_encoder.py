@@ -65,7 +65,26 @@ class Encoder(Helper):
                     - Contents -> string encoded in UTF-8 of variable length
                 - Topic ID -> 16-byte UUID
                 - Is Internal -> boolean of 1 byte
-                - Partitions Array -> COMPACT_ARRAY of partitions, length + 1 encoded as an unsigned varint of 1 byte
+                - Partitions Array -> COMPACT_ARRAY of partitions
+                    - Array Length -> length + 1 encoded as an unsigned varint of 1 byte
+                    - Partition
+                        - Error Code -> 2-byte intege
+                        - Partition Index -> 4-byte integer
+                        - Leader ID -> 4-byte integer
+                        - Leader Epoch -> 4-byte integer
+                        - Replica Nodes 
+                            - Array Length -> replica nodes array + 1, encoded as an unsigned varint of 1 byte
+                            - Replica Node -> 4-byte integer
+                        - ISR Nodes
+                            - Array Length -> ISR nodes array + 1, encoded as an unsigned varint of 1 byte
+                            - ISR Node -> 4-byte integer
+                        - Eligible Leader Replicas
+                            - Array Length -> array of eligible leader replica node IDs (int32), encoded in 1 byte
+                        - Last Known ELR
+                            - Array Length -> array of last known eligible leader replica node IDs (int32), encoded in 1 byte
+                        - Offline Replicas
+                            - Array Length -> array of offline replica node IDs (int32), encoded in 1 byte
+                        - Tag Buffer
                 - Topic Authorized Operations -> 4-byte integer (bitfield)
                 - Tag Buffer -> single byte 0x00
             - Next Cursor -> nullable field of 1 byte
@@ -74,16 +93,34 @@ class Encoder(Helper):
         throttle_time = self._encode_int32(self.data.throttle_time)
         topic_array_length = self._encode_varint(len(self.data.topics) + 1)
         topics_list = b''
+
         for topic in self.data.topics:
             error_code = self._encode_int16(topic.error_code)
             topic_name_length = self._encode_varint(len(topic.name) + 1)
             topic_name = self._encode_string(topic.name)
             topic_id = topic.topic_id.bytes
             is_internal = self._encode_boolean(topic.is_internal, 1)
+
             partition_array_length = self._encode_varint(len(topic.partitions) + 1)
+            partitions_array = b''
+            for index, partition in enumerate(topic.partitions): # I think I don't need to do enumerate()
+                partition_error_code = self._encode_int16(partition.error_code)
+                partition_index = self._encode_int32(partition.partition_index)
+                leader_id = self._encode_int32(partition.leader_id)
+                leader_epoch = self._encode_int32(partition.leader_epoch)
+                replica_nodes_length = self._encode_varint(len(partition.replica_nodes))
+                replica_node = self._encode_int32(partition.replica_nodes)
+                isr_nodes_length = self._encode_varint(len(partition.isr_nodes))
+                isr_node = self._encode_int32(partition.isr_nodes)
+                eligible_leader_replicas_length = self._encode_varint(1)
+                last_known_elr_length = self._encode_varint(1)
+                offline_replicas_length = self._encode_varint(1)
+
+                partitions_array += (partition_error_code + partition_index + leader_id + leader_epoch + replica_nodes_length + replica_node + isr_nodes_length + isr_node + eligible_leader_replicas_length + last_known_elr_length + offline_replicas_length + self.tag_buffer)
+
             topic_authorized_operations = self._encode_int32(topic.topic_authorized_operations)
 
-            topics_list += (error_code + topic_name_length + topic_name + topic_id + is_internal + partition_array_length + topic_authorized_operations + self.tag_buffer)
+            topics_list += (error_code + topic_name_length + topic_name + topic_id + is_internal + partition_array_length + partitions_array + topic_authorized_operations + self.tag_buffer)
         cursor = self.data.cursor
 
         body = throttle_time + topic_array_length + topics_list + cursor + self.tag_buffer
