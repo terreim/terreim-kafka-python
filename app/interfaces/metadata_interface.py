@@ -4,14 +4,14 @@ import uuid
 
 # ----- Interface: Metadata Record Value Types -----
 @dataclass
-class BaseRecord:
+class BaseValueRecord:
     frame_version: int
     type: int
     version: int
 
 @dataclass
 class ValueFeatureLevelRecord:
-    base_record: BaseRecord
+    base_record: BaseValueRecord
     name_length: int
     name: str
     feature_level: int
@@ -19,7 +19,7 @@ class ValueFeatureLevelRecord:
 
 @dataclass
 class ValueTopicRecord:
-    base_record: BaseRecord
+    base_record: BaseValueRecord
     name_length: int
     name: str
     topic_uuid: uuid.UUID
@@ -27,7 +27,7 @@ class ValueTopicRecord:
 
 @dataclass
 class ValuePartitionRecord:
-    base_record: BaseRecord
+    base_record: BaseValueRecord
     partition_id: int
     topic_uuid: uuid.UUID
     replica_array: List[int]
@@ -67,5 +67,4 @@ class RecordBatch:
     producer_id: int
     producer_epoch: int
     base_sequence: int
-    records_length: int
-    record: list[Record]
+    records: list[Record]
