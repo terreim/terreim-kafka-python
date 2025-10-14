@@ -221,8 +221,11 @@ class MetadataCache(Helper):
         self.cluster_metadata = ParseClusterMetadata(metadata)._initialize()
 
     def _find_topic_by_name(self, requested_topic_name):
+        found_topic = None
         for batch in self.cluster_metadata:
             for record in batch.records:
                 if isinstance(record.value, mi.ValueTopicRecord):
                     if requested_topic_name == record.value.name:
-                        return record.value.topic_uuid
+                        found_topic = record.value
+
+        return found_topic.topic_uuid if found_topic else None
