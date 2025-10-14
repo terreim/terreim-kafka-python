@@ -116,6 +116,7 @@ class ParseClusterMetadata(Helper):
                                                   tagged_fields_count=tagged_fields_count)
             case _:
                 print(f"Unsupported Value Type: {value_type}")
+                return None
 
     def _parse_record(self) -> mi.Record:
         """
