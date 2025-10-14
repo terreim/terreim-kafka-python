@@ -213,8 +213,7 @@ class ParseClusterMetadata(Helper):
 
 class MetadataCache(Helper):
     @cache
-    def __init__(self, data):
-        super().__init__(data)
+    def __init__(self):
         with open("tmp/kraft-combined-logs/__cluster_metadata-0/00000000000000000000.log","rb") as f:
             metadata = f.read()
         self.cluster_metadata = ParseClusterMetadata(metadata)._initialize()
