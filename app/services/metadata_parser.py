@@ -115,11 +115,7 @@ class ParseClusterMetadata(Helper):
                                                   feature_level=feature_level,
                                                   tagged_fields_count=tagged_fields_count)
             case _:
-                print(f"Frame Version: {frame_version}")
                 print(f"Unsupported Value Type: {value_type}")
-                print(f"Length: {length}")
-                print(f"Version: {value_version}")
-                print(f"Batch: {self.record_batches}")
                 self.offset += length
                 return None
 
