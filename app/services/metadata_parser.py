@@ -204,12 +204,16 @@ class ParseClusterMetadata(Helper):
                               records=records)
 
     def _initialize(self) -> list[mi.RecordBatch]:
-        while True:
-            if self.offset >= len(self.data):
-                break
-            self._parse_offset_and_length()
+        while self.offset < len(self.data):
+            identifier = self._parse_offset_and_length()
+            expected_end_offset = self.offset + identifier.batch_length
+
             record_batch = self._parse_record_batch()
             self.record_batches.append(record_batch)
+
+            if self.offset != expected_end_offset:
+                print(f"Error: Expected end {expected_end_offset}, but at {self.offset}")
+                break
         
         return self.record_batches
 
