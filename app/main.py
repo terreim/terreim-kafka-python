@@ -1,9 +1,10 @@
 import socket  # noqa: F401
 import selectors
 import uuid
-import app.kafka_interface as ki
-from app.request_decoder import Decoder
-from app.response_encoder import Encoder
+import app.interfaces.kafka_interface as ki
+from app.services.request_decoder import Decoder
+from app.services.response_encoder import Encoder
+from app.services.metadata_parser import MetadataCache
 
 sel = selectors.DefaultSelector()
 
@@ -16,6 +17,8 @@ def main():
     server = socket.create_server(("localhost", 9092))
     server.setblocking(False)
     sel.register(server, selectors.EVENT_READ, data=None)
+
+    metadata_cache = MetadataCache()
 
     try:
         while True:
@@ -56,9 +59,9 @@ def main():
                                                                                replica_nodes=[],
                                                                                isr_nodes=[])
 
-                                        response_topics.append(ki.ResponseTopic(error_code=0,
+                                        response_topics.append(ki.ResponseTopic(error_code=3 if metadata_cache._find_topic_by_name(topic.topic_name) == None else 0,
                                                                                 name=topic.topic_name,
-                                                                                topic_id=uuid.uuid5(uuid.NAMESPACE_DNS, topic.topic_name),
+                                                                                topic_id=metadata_cache._find_topic_by_name(topic.topic_name),
                                                                                 is_internal=False,
                                                                                 partitions=[response_partition],
                                                                                 topic_authorized_operations=0b0000110111111000))  

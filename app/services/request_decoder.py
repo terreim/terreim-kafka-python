@@ -1,5 +1,5 @@
-import app.kafka_interface as ki
-from app.helper_functions import Helper
+import app.interfaces.kafka_interface as ki
+from app.helper.helper_functions import Helper
 
 class Decoder(Helper):
     def __init__(self, data: bytes):
