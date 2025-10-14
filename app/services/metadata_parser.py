@@ -21,7 +21,7 @@ class ParseClusterMetadata(Helper):
 
         return mi.BatchIdentifier(base_offset=batch_offset, batch_length=batch_length)
     
-    def _parse_record_value(self) -> mi.ValueFeatureLevelRecord | mi.ValuePartitionRecord | mi.ValueTopicRecord:
+    def _parse_record_value(self, length) -> mi.ValueFeatureLevelRecord | mi.ValuePartitionRecord | mi.ValueTopicRecord:
         """
         Value
             - Frame Version -> 1-byte big-endian integer
@@ -116,6 +116,7 @@ class ParseClusterMetadata(Helper):
                                                   tagged_fields_count=tagged_fields_count)
             case _:
                 print(f"Unsupported Value Type: {value_type}")
+                self.offset += length
                 return None
 
     def _parse_record(self) -> mi.Record:
@@ -140,7 +141,7 @@ class ParseClusterMetadata(Helper):
         key = self._read_bytes(key_length) if key_length != -1 else None
 
         value_length = self._read_varint()
-        value = self._parse_record_value() if value_length != -1 else None
+        value = self._parse_record_value(value_length) if value_length != -1 else None
 
         headers_count = self._read_varint()
         # Skipping headers parsing for now
