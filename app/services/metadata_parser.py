@@ -1,5 +1,3 @@
-from functools import cache
-import uuid
 import app.interfaces.metadata_interface as mi
 from app.helper.helper_functions import Helper
 
@@ -218,7 +216,6 @@ class ParseClusterMetadata(Helper):
         return self.record_batches
 
 class MetadataCache(Helper):
-    @cache
     def __init__(self):
         with open('../tmp/kraft-combined-logs/__cluster_metadata-0/00000000000000000000.log', 'rb') as f:
             metadata = f.read()
