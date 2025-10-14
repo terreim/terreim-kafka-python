@@ -115,7 +115,7 @@ class ParseClusterMetadata(Helper):
                                                   feature_level=feature_level,
                                                   tagged_fields_count=tagged_fields_count)
             case _:
-                print(f"Unsupported Value Type: {value_type}")
+                print(f"Unsupported Value Type: {value_type} at byte offset {self.offset}")
                 self.offset += length
                 return None
 
