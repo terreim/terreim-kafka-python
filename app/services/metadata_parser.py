@@ -119,7 +119,7 @@ class ParseClusterMetadata(Helper):
     def _parse_record(self) -> mi.Record:
         """
         Record 
-            - Length -> unsigned variable size integer
+            - Length -> signed variable size integer
             - Attributes -> 1-byte big-endian integer
             - Timestamp Delta -> signed variable size integer
             - Offset Delta -> signed variable size integer
@@ -129,7 +129,7 @@ class ParseClusterMetadata(Helper):
             - Value (Record Type)
             - Headers Array Count -> unsigned variable size integer
         """
-        record_length = self._read_varint() # 65
+        record_length = self._read_signed_varint() # 62
         print(f"  [RECORD] At offset {self.offset}: Reading record of length {record_length}")
     
         attributes = self._read_bytes(1)
@@ -137,9 +137,11 @@ class ParseClusterMetadata(Helper):
         offset_delta = self._read_signed_varint()
         
         key_length = self._read_varint() - 1
+        print(f"Key length: {key_length}")
         key = self._read_bytes(key_length) if key_length != 0 else None
 
         value_length = self._read_varint() - 1
+        print(f"Value length: {value_length}")
         value = self._parse_record_value(value_length) if value_length != 0 else None
 
         headers_count = self._read_varint()
@@ -193,7 +195,7 @@ class ParseClusterMetadata(Helper):
         base_sequence = self._read_int32() # 57
 
         records_num = self._read_int32() # 61
-        print(f"   Number of records to parse in Batch {records_num}")
+        print(f"   Number of records to parse in Batch: {records_num}")
 
         records = []
         for _ in range(records_num):
