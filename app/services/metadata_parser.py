@@ -240,7 +240,6 @@ class MetadataCache(Helper):
             with open('/tmp/kraft-combined-logs/__cluster_metadata-0/00000000000000000000.log', 'rb') as f:
                 metadata = f.read()
         except FileNotFoundError:
-            print("Metadata log file not found. Ensure the path is correct.")
             metadata = b''
         self.cluster_metadata = ParseClusterMetadata(metadata)._initialize()
         # print(f"\n--- METADATA CACHE INITIALIZED ---\n{self.cluster_metadata}\n")
