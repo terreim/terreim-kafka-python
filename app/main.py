@@ -58,7 +58,6 @@ def main():
                                         error_code = 0
                                         if topic_uuid is None:
                                             error_code = 3
-                                            topic_uuid = 0 
 
                                         response_partition = ki.ResponsePartition(error_code=0,
                                                                                 partition_index=0,
@@ -69,7 +68,7 @@ def main():
 
                                         response_topics.append(ki.ResponseTopic(error_code=error_code,
                                                                                 name=topic.topic_name,
-                                                                                topic_id=uuid.UUID(topic_uuid),
+                                                                                topic_id=uuid.UUID(topic_uuid) if error_code == 0 else uuid.UUID(int=0),
                                                                                 is_internal=False,
                                                                                 partitions=[response_partition],
                                                                                 topic_authorized_operations=0b0000110111111000))  
