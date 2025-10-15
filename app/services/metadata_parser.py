@@ -32,7 +32,7 @@ class ParseClusterMetadata(Helper):
         value_version = self._read_int8()
         base_record = mi.BaseValueRecord(frame_version=frame_version, type=value_type, version=value_version)
 
-        print(f"Base Record Value: {base_record}")    
+        # print(f"Base Record Value: {base_record}")    
 
         match value_type:
             case 2:
@@ -52,7 +52,7 @@ class ParseClusterMetadata(Helper):
                                            name=name,
                                            topic_uuid=topic_uuid,
                                            tagged_fields_count=tagged_fields_count)
-                print(f" Value Type 2 Found: {value_topic_record}")
+                # print(f" Value Type 2 Found: {value_topic_record}")
                 return value_topic_record
 
             case 3:
@@ -99,7 +99,7 @@ class ParseClusterMetadata(Helper):
                                                 directories_array=directories_array,
                                                 tagged_fields_count=tagged_fields_count)
 
-                print(f" Value Type 3 Found: {value_partition_record}")
+                # print(f" Value Type 3 Found: {value_partition_record}")
                 return value_partition_record
             case 12:
                 """
@@ -119,7 +119,7 @@ class ParseClusterMetadata(Helper):
                                                   feature_level=feature_level,
                                                   tagged_fields_count=tagged_fields_count)
                 
-                print(f" Value Type 12 Found: {feature_level_record}")
+                # print(f" Value Type 12 Found: {feature_level_record}")
                 return feature_level_record
             case _:
                 self._read_bytes(length)
@@ -139,18 +139,18 @@ class ParseClusterMetadata(Helper):
             - Headers Array Count -> unsigned variable size integer
         """
         record_length = self._read_signed_varint() # 62
-        print(f"  [RECORD] At offset {self.offset}: Reading record of length {record_length}")
+        # print(f"  [RECORD] At offset {self.offset}: Reading record of length {record_length}")
     
         attributes = self._read_int8()
         timestamp_delta = self._read_signed_varint()
         offset_delta = self._read_signed_varint()
         
         key_length = self._read_signed_varint()
-        print(f"Key length: {key_length}")
+        # print(f"Key length: {key_length}")
         key = self._read_bytes(key_length) if key_length != -1 else None
 
         value_length = self._read_signed_varint()
-        print(f"Value length: {value_length}")
+        # print(f"Value length: {value_length}")
         value = self._parse_record_value(value_length) if value_length != -1 else None
 
         headers_count = self._read_varint()
@@ -167,7 +167,7 @@ class ParseClusterMetadata(Helper):
                         key=key,
                         value=value,
                         headers=headers_count)
-        print(f"Record of batch: {record}")
+        # print(f"Record of batch: {record}")
         return record
         
     def _parse_record_batch(self) -> mi.RecordBatch:
@@ -189,8 +189,8 @@ class ParseClusterMetadata(Helper):
         identifier = self._parse_offset_and_length() # 12
         batch_start_offset = self.offset  # Absolutely forgot to capture the offset.
         batch_end_offset = batch_start_offset + identifier.batch_length  # 12 + 79 = 91
-        print(f"\n[BATCH] At offset {self.offset}: Reading batch of length {identifier.batch_length}")
-        print(f"  Batch should end at offset {batch_end_offset}")
+        # print(f"\n[BATCH] At offset {self.offset}: Reading batch of length {identifier.batch_length}")
+        # print(f"  Batch should end at offset {batch_end_offset}")
     
         partition_leader_epoch = self._read_int32() # 16
         magic_byte = self._read_int8() # 17
@@ -204,7 +204,7 @@ class ParseClusterMetadata(Helper):
         base_sequence = self._read_int32() # 57
 
         records_num = self._read_int32() # 61
-        print(f"   Number of records to parse in Batch: {records_num}")
+        # print(f"   Number of records to parse in Batch: {records_num}")
 
         records = []
         for _ in range(records_num):
@@ -229,7 +229,7 @@ class ParseClusterMetadata(Helper):
     def _initialize(self) -> list[mi.RecordBatch]:
         while self.offset < len(self.data):
             record_batch = self._parse_record_batch()
-            print(f"[BATCH PARSED] {record_batch}")
+            # print(f"[BATCH PARSED] {record_batch}")
             self.record_batches.append(record_batch)
         
         return self.record_batches
@@ -239,7 +239,7 @@ class MetadataCache(Helper):
         with open('/tmp/kraft-combined-logs/__cluster_metadata-0/00000000000000000000.log', 'rb') as f:
             metadata = f.read()
         self.cluster_metadata = ParseClusterMetadata(metadata)._initialize()
-        print(f"\n--- METADATA CACHE INITIALIZED ---\n{self.cluster_metadata}\n")
+        # print(f"\n--- METADATA CACHE INITIALIZED ---\n{self.cluster_metadata}\n")
 
     def _find_topic_by_name(self, requested_topic_name):
         found_topic = None

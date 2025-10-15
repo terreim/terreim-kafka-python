@@ -1,6 +1,8 @@
 import socket  # noqa: F401
 import selectors
 import uuid
+import os
+
 import app.interfaces.kafka_interface as ki
 from app.services.request_decoder import Decoder
 from app.services.response_encoder import Encoder
@@ -12,6 +14,14 @@ SUPPORTED_API_VERSIONS = [
     ki.ApiVersion(api_key=18, min_version=0, max_version=4),
     ki.ApiVersion(api_key=75, min_version=0, max_version=0),
 ]
+
+def list_all_directories(start_path):
+    print(f"--- Starting directory walk from: {start_path} ---")
+    for root, dirs, files in os.walk(start_path):
+        print(f"Current Path: {root}")
+        print(f"  Subdirectories: {dirs}")
+        print(f"  Files: {files}")
+        print("-" * 20)
 
 def main():
     server = socket.create_server(("localhost", 9092))
@@ -32,7 +42,7 @@ def main():
                 else:
                     data = key.fileobj.recv(4096)
                     if data:
-                        print(f"--- RAW REQUEST RECEIVED ({len(data)} bytes) ---\n{data.hex(' ')}\n")
+                        # print(f"--- RAW REQUEST RECEIVED ({len(data)} bytes) ---\n{data.hex(' ')}\n")
                         try:
                             decoder = Decoder(data)
                             request_object = decoder.decode()
@@ -85,7 +95,7 @@ def main():
                                     print(f"Unsupported API Key: {request_object.api_key}")
 
                             if response_object:
-                                print(f"\n--- RESPONSE OBJECT BUILT ---\n{response_object}\n")
+                                # print(f"\n--- RESPONSE OBJECT BUILT ---\n{response_object}\n")
                                 encoder = Encoder(response_object)
                                 response_bytes = encoder.encode()
                                 key.fileobj.sendall(response_bytes)
@@ -103,4 +113,5 @@ def main():
         sel.close()
 
 if __name__ == "__main__":
+    list_all_directories()
     main()
