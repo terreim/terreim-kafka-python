@@ -15,6 +15,24 @@ class RequestHeader:
 class ResponseHeader:
     correlation_id: int
 
+# ----- Interfaces: Fetch (1) -----  
+@dataclass
+class FetchRequest:
+    header: RequestHeader
+
+@dataclass
+class ApiVersion:
+    api_key: int
+    min_version: int
+    max_version: int
+
+@dataclass
+class FetchResponse:
+    header: ResponseHeader
+    error_code: int
+    api_versions: List[ApiVersion]
+    throttle_time: int
+
 
 # ----- Interfaces: ApiVersions (18) -----
 @dataclass
@@ -22,11 +40,11 @@ class ApiVersionsRequest:
     header: RequestHeader
     # No more for now
 
-@dataclass
-class ApiVersion:
-    api_key: int
-    min_version: int
-    max_version: int
+# @dataclass
+# class ApiVersion:
+#     api_key: int
+#     min_version: int
+#     max_version: int
 
 @dataclass
 class ApiVersionsResponse:

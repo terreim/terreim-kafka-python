@@ -11,6 +11,7 @@ from app.services.metadata_parser import MetadataCache
 sel = selectors.DefaultSelector()
 
 SUPPORTED_API_VERSIONS = [
+    ki.ApiVersion(api_key=1, min_version=0, max_version=16),
     ki.ApiVersion(api_key=18, min_version=0, max_version=4),
     ki.ApiVersion(api_key=75, min_version=0, max_version=0),
 ]
@@ -41,6 +42,14 @@ def main():
                             
                             response_object = None
                             match request_object.header.api_key:
+                                case 1:
+                                    response_header = ki.ResponseHeader(correlation_id=request_object.header.correlation_id)
+                                    error_code = 0 if request_object.header.api_version <= 16 else 35
+                                    
+                                    response_object = ki.ApiVersionsResponse(header=response_header,
+                                                                             error_code=error_code,
+                                                                             api_versions=SUPPORTED_API_VERSIONS,
+                                                                             throttle_time=0)
                                 case 18:
                                     response_header = ki.ResponseHeader(correlation_id=request_object.header.correlation_id)
                                     error_code = 0 if request_object.header.api_version <= 4 else 35

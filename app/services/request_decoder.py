@@ -28,6 +28,9 @@ class Decoder(Helper):
 
         return ki.RequestHeader(api_key, api_version, correlation_id, client_id_contents)
     
+    def _decode_fetch_request():
+        ...
+
     def _decode_api_versions_request(self, header = ki.RequestHeader) -> ki.ApiVersionsRequest:
         return ki.ApiVersionsRequest(header=header)
     
@@ -70,6 +73,8 @@ class Decoder(Helper):
         header = self._decode_request_header()
 
         match header.api_key:
+            case 1:
+                return self._decode_api_versions_request(header)
             case 18:
                 return self._decode_api_versions_request(header)
             case 75:

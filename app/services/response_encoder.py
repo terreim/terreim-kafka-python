@@ -16,6 +16,9 @@ class Encoder(Helper):
         encoded_correlation_id = self._encode_int32(self.data.header.correlation_id)
         return ki.ResponseHeader(correlation_id=encoded_correlation_id)
 
+    def _encode_fetch_response():
+        ...
+
     def _encode_api_versions_response(self, header=ki.ResponseHeader):
         """
         Response Header (v0)
@@ -161,6 +164,8 @@ class Encoder(Helper):
         response_header = self._encode_response_header()
 
         if isinstance(self.data, ki.ApiVersionsResponse):
+            return self._encode_api_versions_response(response_header)
+        elif isinstance(self.data, ki.ApiVersionsResponse):
             return self._encode_api_versions_response(response_header)
         elif isinstance(self.data, ki.DescribeTopicPartitionsResponse):
             return self._encode_describe_topic_partition_response(response_header)
