@@ -103,7 +103,7 @@ class ParseClusterMetadata(Helper):
                     - Feature Level -> 2-byte big-endian integer
                     - Tagged Fields Count -> an unsigned variable size
                 """
-                name_length = self._read_varint(1) - 1
+                name_length = self._read_varint() - 1
                 name = self._read_string(name_length, "big")
                 feature_level = self._read_int16()
                 tagged_fields_count = self._read_varint()
