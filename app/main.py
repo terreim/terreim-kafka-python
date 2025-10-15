@@ -56,6 +56,7 @@ def main():
                                     
                                     for topic in request_object.topics:
                                         topic_uuid = metadata_cache._find_topic_by_name(topic.topic_name)
+                                        print(f"Topic ID: {topic_uuid}")
     
                                         error_code = 0
                                         partitions = []
@@ -88,7 +89,7 @@ def main():
                                     print(f"Unsupported API Key: {request_object.api_key}")
 
                             if response_object:
-                                # print(f"\n--- RESPONSE OBJECT BUILT ---\n{response_object}\n")
+                                print(f"\n--- RESPONSE OBJECT BUILT ---\n{response_object}\n")
                                 encoder = Encoder(response_object)
                                 response_bytes = encoder.encode()
                                 key.fileobj.sendall(response_bytes)

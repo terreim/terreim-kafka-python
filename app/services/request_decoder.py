@@ -13,8 +13,8 @@ class Decoder(Helper):
             - API Version -> 2-byte integer
             - Correlation ID -> 4-byte integer
             - Client ID
-                + Length -> 2-byte integer
-                + Contents -> variable-length string
+                - Length -> 2-byte integer
+                - Contents -> variable-length string
             - Tag buffer -> single byte 0x00
         """
 
@@ -35,11 +35,11 @@ class Decoder(Helper):
         """
         DescribeTopicPartitions Request Body (v0)
             - Topics Array
-                + Array Length ->  topics array + 1, encoded as an unsigned varint of 1 byte
-            - Topic            
-                + Topic Name Length -> topic name + 1, encoded as an unsigned varint of 1 byte
-                + Topic Name -> string encoded in UTF-8 of variable length
-                + Topic Tag Buffer -> single byte 0x00
+                - Array Length ->  topics array - 1, encoded as an unsigned varint of 1 byte
+                - Topic            
+                    - Topic Name Length -> topic name + 1, encoded as an unsigned varint of 1 byte
+                    - Topic Name -> string encoded in UTF-8 of variable length
+                    - Topic Tag Buffer -> single byte 0x00
             - Response Partition Limit -> 4-byte integer
             - Cursor -> nullable field of 1 byte
             - Tag Buffer -> single byte 0x00
