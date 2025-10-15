@@ -62,7 +62,7 @@ class Decoder(Helper):
                                                                     response_partition_limit=response_partition_limit,
                                                                     cursor=cursor)
                             
-        print(request_partition_return)
+        # print(request_partition_return)
         return request_partition_return
 
     def decode(self):
