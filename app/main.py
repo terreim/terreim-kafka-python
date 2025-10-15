@@ -113,5 +113,5 @@ def main():
         sel.close()
 
 if __name__ == "__main__":
-    list_all_directories()
+    list_all_directories("/")
     main()
