@@ -34,7 +34,7 @@ def main():
                 else:
                     data = key.fileobj.recv(4096)
                     if data:
-                        print(f"--- RAW REQUEST RECEIVED ({len(data)} bytes) ---\n{data.hex(' ')}\n")
+                        print(f"--- RAW REQUEST: ({len(data)} bytes) ---\n{data.hex(' ')}\n")
                         try:
                             decoder = Decoder(data)
                             request_object = decoder.decode()
