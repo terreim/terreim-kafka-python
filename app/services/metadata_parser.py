@@ -59,7 +59,7 @@ class ParseClusterMetadata(Helper):
                     - Length of replica array -> an unsigned variable size, length - 1
                     - Replica Array -> 4-byte big-endian integers
                     - Length of In Sync Replica array -> an unsigned variable size, length - 1
-                    - In Sync Replica Array -> compact array 4-byte big-endian integers
+                    - In Sync Replica Array -> compact array of 4-byte big-endian integers
                     - Length of Removing Replicas array -> an unsigned variable size, length - 1
                     - Length of Adding Replicas array -> an unsigned variable size, length - 1
                     - Leader -> 4-byte big-endian integer
@@ -177,9 +177,9 @@ class ParseClusterMetadata(Helper):
         crc = self._read_int32()
         attributes = self._read_int16()
         last_offset_delta = self._read_int32()
-        base_timestamp = self._read_int32()
-        max_timestamp = self._read_int32()
-        producer_id = self._read_int32()
+        base_timestamp = self._read_bytes(8)
+        max_timestamp = self._read_bytes(8)
+        producer_id = self._read_bytes(8)
         producer_epoch = self._read_int16()
         base_sequence = self._read_int32()
 
