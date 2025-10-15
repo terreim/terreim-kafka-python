@@ -190,7 +190,7 @@ class ParseClusterMetadata(Helper):
         producer_epoch = self._read_int16() # 53
         base_sequence = self._read_int32() # 57
 
-        records_num = self._read_int32() # 61
+        records_num = self._read_varint # 61
 
         records = []
         for _ in range(records_num):
