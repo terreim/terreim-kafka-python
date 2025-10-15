@@ -103,8 +103,8 @@ class Encoder(Helper):
             is_internal = self._encode_boolean(topic.is_internal, 1)
 
             partition_array_length = self._encode_varint(len(topic.partitions) + 1)
-            partitions_array = b''
-            for index, partition in enumerate(topic.partitions): # I think I don't need to do enumerate()
+            partitions_array = None
+            for  partition in topic.partitions:
                 partition_error_code = self._encode_int16(partition.error_code)
                 partition_index = self._encode_int32(partition.partition_index)
                 leader_id = self._encode_int32(partition.leader_id)
