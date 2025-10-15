@@ -14,7 +14,7 @@ class ParseClusterMetadata(Helper):
             - Batch Length ->  4-byte big-endian integer
             - ...
         """
-        batch_offset = self._read_bytes(8)
+        batch_offset = self._read_int64()
         batch_length = self._read_int32()
 
         return mi.BatchIdentifier(base_offset=batch_offset, batch_length=batch_length)
@@ -27,9 +27,9 @@ class ParseClusterMetadata(Helper):
             - Version -> 1-byte big-endian integer
             - Schema
         """
-        frame_version = self._read_bytes(1)
-        value_type = self._read_bytes(1)
-        value_version = self._read_bytes(1)
+        frame_version = self._read_int8()
+        value_type = self._read_int8()
+        value_version = self._read_int8()
         base_record = mi.BaseValueRecord(frame_version=frame_version, type=value_type, version=value_version)
 
         print(f"Base Record Value: {base_record}")    
@@ -141,7 +141,7 @@ class ParseClusterMetadata(Helper):
         record_length = self._read_signed_varint() # 62
         print(f"  [RECORD] At offset {self.offset}: Reading record of length {record_length}")
     
-        attributes = self._read_bytes(1)
+        attributes = self._read_int8()
         timestamp_delta = self._read_signed_varint()
         offset_delta = self._read_signed_varint()
         
@@ -193,13 +193,13 @@ class ParseClusterMetadata(Helper):
         print(f"  Batch should end at offset {batch_end_offset}")
     
         partition_leader_epoch = self._read_int32() # 16
-        magic_byte = self._read_bytes(1) # 17
+        magic_byte = self._read_int8() # 17
         crc = self._read_int32() # 21
         attributes = self._read_int16() # 23
         last_offset_delta = self._read_int32() # 27
-        base_timestamp = self._read_bytes(8) # 35
-        max_timestamp = self._read_bytes(8) # 43
-        producer_id = self._read_bytes(8) # 51
+        base_timestamp = self._read_int64() # 35
+        max_timestamp = self._read_int64() # 43
+        producer_id = self._read_int64() # 51
         producer_epoch = self._read_int16() # 53
         base_sequence = self._read_int32() # 57
 

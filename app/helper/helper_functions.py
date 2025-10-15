@@ -29,6 +29,10 @@ class Helper():
     def _read_signed_varint(self) -> int:
         unsigned = self._read_varint()
         return (unsigned >> 1) ^ -(unsigned & 1)
+    
+    def _read_int8(self) -> int: # 1 bytes
+        val = int.from_bytes(self._read_bytes(1), "big", signed=True)
+        return val
 
     def _read_int16(self) -> int: # 2 bytes
         val = int.from_bytes(self._read_bytes(2), "big", signed=True)
@@ -36,6 +40,10 @@ class Helper():
 
     def _read_int32(self) -> int: # 4 bytes
         val = int.from_bytes(self._read_bytes(4), "big", signed=True)
+        return val
+    
+    def _read_int64(self) -> int: # 8 bytes
+        val = int.from_bytes(self._read_bytes(8), "big", signed=True)
         return val
 
     def _read_string(self, length: int, encoding: str = "utf-8") -> str:
