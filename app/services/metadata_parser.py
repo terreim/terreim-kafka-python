@@ -174,9 +174,11 @@ class ParseClusterMetadata(Helper):
             - Records Number -> 4-byte big-endian integer
         """
         identifier = self._parse_offset_and_length() # 12
-        print(f"\n[BATCH] At offset {self.offset}: Reading batch of length {identifier.batch_length} of index {identifier.base_offset}")
-        batch_end_offset = self.offset + identifier.batch_length
-
+        batch_start_offset = self.offset  # Absolutely forgot to capture the offset.
+        batch_end_offset = batch_start_offset + identifier.batch_length  # 12 + 79 = 91
+        print(f"\n[BATCH] At offset {self.offset}: Reading batch of length {identifier.batch_length}")
+        print(f"  Batch should end at offset {batch_end_offset}")
+    
         partition_leader_epoch = self._read_int32() # 16
         magic_byte = self._read_bytes(1) # 17
         crc = self._read_int32() # 21
@@ -194,9 +196,8 @@ class ParseClusterMetadata(Helper):
         while self.offset < batch_end_offset:
             records.append(self._parse_record())
 
-        expected_end_offset = self.offset + identifier.batch_length
-        if self.offset != expected_end_offset:
-            print(f"Error: Expected end {expected_end_offset}, but at {self.offset}")
+        if self.offset != batch_end_offset:
+            print(f"Error: Expected end {batch_end_offset}, but at {self.offset}")
 
         return mi.RecordBatch(identifier=identifier,
                               partition_leader_epoch=partition_leader_epoch,
@@ -212,7 +213,7 @@ class ParseClusterMetadata(Helper):
                               records=records)
 
     def _initialize(self) -> list[mi.RecordBatch]:
-        while self.offset < 500: # 
+        while self.offset < len(self.data):
             record_batch = self._parse_record_batch()
             print(f"[BATCH PARSED] {record_batch}")
             self.record_batches.append(record_batch)
