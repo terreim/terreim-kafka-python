@@ -113,7 +113,6 @@ class ParseClusterMetadata(Helper):
                                                   feature_level=feature_level,
                                                   tagged_fields_count=tagged_fields_count)
             case _:
-                print(f"Unsupported Value Type: {value_type} at byte offset {self.offset}")
                 self.offset += length
                 return None
 
@@ -131,6 +130,8 @@ class ParseClusterMetadata(Helper):
             - Headers Array Count -> 1-byte big-endian integer
         """
         record_length = self._read_varint()
+        print(f"  [RECORD] At offset {self.offset}: Reading record of length {record_length}")
+    
         attributes = self._read_bytes(1)
         timestamp_delta = self._read_varint()
         offset_delta = self._read_varint()
@@ -173,6 +174,8 @@ class ParseClusterMetadata(Helper):
             - Records Length -> 4-byte big-endian integer
         """
         identifier = self._parse_offset_and_length()
+        print(f"\n[BATCH] At offset {self.offset}: Reading batch of length {identifier.batch_length}")
+    
         partition_leader_epoch = self._read_int32()
         magic_byte = self._read_bytes(1)
         crc = self._read_int32()
@@ -210,6 +213,7 @@ class ParseClusterMetadata(Helper):
     def _initialize(self) -> list[mi.RecordBatch]:
         while self.offset < len(self.data):
             record_batch = self._parse_record_batch()
+            print(f"[BATCH PARSED] {record_batch}")
             self.record_batches.append(record_batch)
         
         return self.record_batches
@@ -219,6 +223,7 @@ class MetadataCache(Helper):
         with open('../tmp/kraft-combined-logs/__cluster_metadata-0/00000000000000000000.log', 'rb') as f:
             metadata = f.read()
         self.cluster_metadata = ParseClusterMetadata(metadata)._initialize()
+        print(f"\n--- METADATA CACHE INITIALIZED ---\n{self.cluster_metadata}\n")
 
     def _find_topic_by_name(self, requested_topic_name):
         found_topic = None

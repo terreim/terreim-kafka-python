@@ -32,6 +32,7 @@ def main():
                 else:
                     data = key.fileobj.recv(4096)
                     if data:
+                        print(f"--- RAW REQUEST RECEIVED ({len(data)} bytes) ---\n{data.hex(' ')}\n")
                         try:
                             decoder = Decoder(data)
                             request_object = decoder.decode()
@@ -82,6 +83,7 @@ def main():
                                     print(f"Unsupported API Key: {request_object.api_key}")
 
                             if response_object:
+                                print(f"\n--- RESPONSE OBJECT BUILT ---\n{response_object}\n")
                                 encoder = Encoder(response_object)
                                 response_bytes = encoder.encode()
                                 key.fileobj.sendall(response_bytes)
