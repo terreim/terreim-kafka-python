@@ -31,7 +31,9 @@ class ParseClusterMetadata(Helper):
         value_type = self._read_bytes(1)
         value_version = self._read_bytes(1)
         base_record = mi.BaseValueRecord(frame_version=frame_version, type=value_type, version=value_version)
-                                           
+
+        print(f"Base Record Value: {base_record}")    
+
         match value_type:
             case 2:
                 """
@@ -45,11 +47,13 @@ class ParseClusterMetadata(Helper):
                 name = self._read_string(name_length, "big")
                 topic_uuid = self._read_uuid()
                 tagged_fields_count = self._read_varint()
-                return mi.ValueTopicRecord(base_record=base_record,
+                value_topic_record = mi.ValueTopicRecord(base_record=base_record,
                                            name_length=name_length,
                                            name=name,
                                            topic_uuid=topic_uuid,
                                            tagged_fields_count=tagged_fields_count)
+                print(f" Value Type 2 Found: {value_topic_record}")
+                return value_topic_record
 
             case 3:
                 """
@@ -84,7 +88,7 @@ class ParseClusterMetadata(Helper):
                 directories_array = self._read_array(directories_array_length, self._read_uuid)
                 tagged_fields_count = self._read_varint()
                 
-                return mi.ValuePartitionRecord(base_record=base_record,
+                value_partition_record = mi.ValuePartitionRecord(base_record=base_record,
                                                 partition_id=partition_id,
                                                 topic_uuid=topic_uuid,
                                                 replica_array=replica_array,
@@ -95,6 +99,8 @@ class ParseClusterMetadata(Helper):
                                                 directories_array=directories_array,
                                                 tagged_fields_count=tagged_fields_count)
 
+                print(f" Value Type 3 Found: {value_partition_record}")
+                return value_partition_record
             case 12:
                 """
                 Schema (Feature Level Record)
@@ -107,11 +113,14 @@ class ParseClusterMetadata(Helper):
                 name = self._read_string(name_length, "big")
                 feature_level = self._read_int16()
                 tagged_fields_count = self._read_varint()
-                return mi.ValueFeatureLevelRecord(base_record=base_record,
+                feature_level_record = mi.ValueFeatureLevelRecord(base_record=base_record,
                                                   name_length=name_length,
                                                   name=name,
                                                   feature_level=feature_level,
                                                   tagged_fields_count=tagged_fields_count)
+                
+                print(f" Value Type 12 Found: {feature_level_record}")
+                return feature_level_record
             case _:
                 self._read_bytes(length)
                 return None
