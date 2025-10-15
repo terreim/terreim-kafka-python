@@ -47,8 +47,8 @@ class Decoder(Helper):
         topic_array_length = self._read_varint() - 1 # Because topic_array_length is a varint
         topic_name_array = []
 
-        for topic in range(topic_array_length):
-            topic_name_length = self._read_int8() - 1  # -1 to get true name length
+        for _ in range(topic_array_length):
+            topic_name_length = self._read_varint() - 1  # -1 to get true name length
             topic_name = self._read_string(topic_name_length)
             self.offset += 1
             topic_name_array.append(ki.RequestTopic(topic_name=topic_name))
