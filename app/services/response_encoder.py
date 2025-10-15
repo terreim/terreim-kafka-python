@@ -99,7 +99,7 @@ class Encoder(Helper):
             error_code = self._encode_int16(topic.error_code)
             topic_name_length = self._encode_varint(len(topic.name) + 1)
             topic_name = self._encode_string(topic.name)
-            topic_id = uuid.UUID(topic.topic_id).bytes 
+            topic_id = topic.topic_id.bytes 
             is_internal = self._encode_boolean(topic.is_internal, 1)
 
             partition_array_length = self._encode_varint(len(topic.partitions) + 1)

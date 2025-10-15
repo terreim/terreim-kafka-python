@@ -58,18 +58,18 @@ def main():
                                         error_code = 0
                                         if topic_uuid is None:
                                             error_code = 3
-                                            topic_uuid = uuid.UUID(int=0) 
+                                            topic_uuid = 0 
 
                                         response_partition = ki.ResponsePartition(error_code=0,
-                                                                               partition_index=0,
-                                                                               leader_id=0,
-                                                                               leader_epoch=0,
-                                                                               replica_nodes=[],
-                                                                               isr_nodes=[])
+                                                                                partition_index=0,
+                                                                                leader_id=0,
+                                                                                leader_epoch=0,
+                                                                                replica_nodes=[],
+                                                                                isr_nodes=[])
 
                                         response_topics.append(ki.ResponseTopic(error_code=error_code,
                                                                                 name=topic.topic_name,
-                                                                                topic_id=topic_uuid,
+                                                                                topic_id=uuid.UUID(topic_uuid),
                                                                                 is_internal=False,
                                                                                 partitions=[response_partition],
                                                                                 topic_authorized_operations=0b0000110111111000))  
