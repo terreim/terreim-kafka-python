@@ -136,13 +136,13 @@ class ParseClusterMetadata(Helper):
         timestamp_delta = self._read_signed_varint()
         offset_delta = self._read_signed_varint()
         
-        key_length = self._read_signed_varint() - 1
+        key_length = self._read_signed_varint()
         print(f"Key length: {key_length}")
-        key = self._read_bytes(key_length) if key_length != 0 else None
+        key = self._read_bytes(key_length) if key_length != -1 else None
 
-        value_length = self._read_signed_varint() - 1
+        value_length = self._read_signed_varint()
         print(f"Value length: {value_length}")
-        value = self._parse_record_value(value_length) if value_length != 0 else None
+        value = self._parse_record_value(value_length) if value_length != -1 else None
 
         headers_count = self._read_varint()
         # Skipping headers parsing for now
