@@ -69,7 +69,7 @@ def main():
                                                                                        partition_index=index,
                                                                                        leader_id=partition.leader,
                                                                                        leader_epoch=partition.leader_epoch,
-                                                                                       replica_nodes=partition.in_sync_replica_array,
+                                                                                       replica_nodes=[],
                                                                                        isr_nodes=[]))
 
                                         response_topics.append(ki.ResponseTopic(error_code=error_code,
