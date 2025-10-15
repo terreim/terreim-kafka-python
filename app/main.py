@@ -63,13 +63,14 @@ def main():
                                         if topic_uuid is None:
                                             error_code = 3
                                         else:
-                                            response_partition = ki.ResponsePartition(error_code=0,
-                                                                                    partition_index=0,
-                                                                                    leader_id=0,
-                                                                                    leader_epoch=0,
-                                                                                    replica_nodes=[],
-                                                                                    isr_nodes=[])
-                                            partitions = [response_partition]
+                                            partitions_info = metadata_cache._find_partitions_by_uuid(topic_uuid)
+                                            for index, partition in enumerate(partitions_info):
+                                                partitions.append(ki.ResponsePartition(error_code=error_code,
+                                                                                       partition_index=index,
+                                                                                       leader_id=partition.leader,
+                                                                                       leader_epoch=partition.leader_epoch,
+                                                                                       replica_nodes=partition.in_sync_replica_array,
+                                                                                       isr_nodes=[]))
 
                                         response_topics.append(ki.ResponseTopic(error_code=error_code,
                                                                                 name=topic.topic_name,

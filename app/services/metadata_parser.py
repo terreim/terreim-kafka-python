@@ -244,7 +244,7 @@ class MetadataCache(Helper):
         self.cluster_metadata = ParseClusterMetadata(metadata)._initialize()
         # print(f"\n--- METADATA CACHE INITIALIZED ---\n{self.cluster_metadata}\n")
 
-    def _find_topic_by_name(self, requested_topic_name):
+    def _find_topic_by_name(self, requested_topic_name) -> str:
         found_topic = None
         for batch in self.cluster_metadata:
             for record in batch.records:
@@ -253,3 +253,13 @@ class MetadataCache(Helper):
                         found_topic = record.value
 
         return found_topic.topic_uuid if found_topic else None
+    
+    def _find_partitions_by_uuid(self, requested_id) -> list[mi.ValuePartitionRecord]:
+        found_partitions = []
+        for batch in self.cluster_metadata:
+            for record in batch.records:
+                if isinstance(record.value, mi.ValuePartitionRecord):
+                    if str(requested_id) == str(record.value.topic_uuid):
+                        found_partitions.append(record.value)
+
+        return found_partitions if found_partitions else None
