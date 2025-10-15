@@ -129,7 +129,7 @@ class ParseClusterMetadata(Helper):
             - Value (Record Type)
             - Headers Array Count -> unsigned variable size integer
         """
-        record_length = self._read_varint() # 62
+        record_length = self._read_varint() # 65
         print(f"  [RECORD] At offset {self.offset}: Reading record of length {record_length}")
     
         attributes = self._read_bytes(1)
@@ -150,12 +150,14 @@ class ParseClusterMetadata(Helper):
         #     header_value_length = self._read_varint()
         #     header_value = self._read_bytes(header_value_length) if header_value_length != -1 else None
 
-        return mi.Record(attributes=attributes,
+        record = mi.Record(attributes=attributes,
                         timestamp_delta=timestamp_delta,
                         offset_delta=offset_delta,
                         key=key,
                         value=value,
                         headers=headers_count)
+        print(f"Record of batch: {record}")
+        return record
         
     def _parse_record_batch(self) -> mi.RecordBatch:
         """
@@ -190,7 +192,8 @@ class ParseClusterMetadata(Helper):
         producer_epoch = self._read_int16() # 53
         base_sequence = self._read_int32() # 57
 
-        records_num = self._read_varint() # 61
+        records_num = self._read_int32() # 61
+        print(f"   Number of records to parse in Batch {records_num}")
 
         records = []
         for _ in range(records_num):
