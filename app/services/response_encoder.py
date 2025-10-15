@@ -109,10 +109,17 @@ class Encoder(Helper):
                 partition_index = self._encode_int32(partition.partition_index)
                 leader_id = self._encode_int32(partition.leader_id)
                 leader_epoch = self._encode_int32(partition.leader_epoch)
+
                 replica_nodes_length = self._encode_varint(len(partition.replica_nodes))
-                replica_node = self._encode_int32(partition.replica_nodes) if len(partition.replica_nodes) > 0 else b''
+                replica_nodes = b''
+                for node in partition.replica_nodes:
+                    replica_nodes += self._encode_int32(node)
+
                 isr_nodes_length = self._encode_varint(len(partition.isr_nodes))
-                isr_node = self._encode_int32(partition.isr_nodes) if len(partition.isr_nodes) > 0 else b''
+                isr_nodes = b''
+                for node in partition.isr_nodes:
+                    isr_nodes += self._encode_int32(node)
+
                 eligible_leader_replicas_length = self._encode_varint(1)
                 last_known_elr_length = self._encode_varint(1)
                 offline_replicas_length = self._encode_varint(1)
@@ -121,9 +128,9 @@ class Encoder(Helper):
                                      leader_id + 
                                      leader_epoch + 
                                      replica_nodes_length + 
-                                     replica_node + 
+                                     replica_nodes + 
                                      isr_nodes_length + 
-                                     isr_node + 
+                                     isr_nodes + 
                                      eligible_leader_replicas_length + 
                                      last_known_elr_length + 
                                      offline_replicas_length + 
