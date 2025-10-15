@@ -15,13 +15,13 @@ SUPPORTED_API_VERSIONS = [
     ki.ApiVersion(api_key=75, min_version=0, max_version=0),
 ]
 
-def list_all_directories(start_path):
-    print(f"--- Starting directory walk from: {start_path} ---")
-    for root, dirs, files in os.walk(start_path):
-        print(f"Current Path: {root}")
-        print(f"  Subdirectories: {dirs}")
-        print(f"  Files: {files}")
-        print("-" * 20)
+# def list_all_directories(start_path):
+#     print(f"--- Starting directory walk from: {start_path} ---")
+#     for root, dirs, files in os.walk(start_path):
+#         print(f"Current Path: {root}")
+#         print(f"  Subdirectories: {dirs}")
+#         print(f"  Files: {files}")
+#         print("-" * 20)
 
 def main():
     server = socket.create_server(("localhost", 9092))
@@ -113,5 +113,5 @@ def main():
         sel.close()
 
 if __name__ == "__main__":
-    list_all_directories("/")
+    # list_all_directories("/")
     main()
