@@ -113,7 +113,7 @@ class ParseClusterMetadata(Helper):
                                                   feature_level=feature_level,
                                                   tagged_fields_count=tagged_fields_count)
             case _:
-                self.offset += length
+                self._read_bytes(length)
                 return None
 
     def _parse_record(self) -> mi.Record:
