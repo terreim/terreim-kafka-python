@@ -45,17 +45,25 @@ class Decoder(Helper):
             - Tag Buffer -> single byte 0x00
         """
         topic_array_length = self._read_varint() - 1 # Because topic_array_length is a varint
-        topic_name_length = self._read_varint() - 1  # Because topic_name_length is a varint
-        topic_name = self._read_string(topic_name_length)
-        self.offset += 1
+        topic_name_array = []
+
+        for topic in range(topic_array_length):
+            topic_name_length = self._read_int8() - 1  # -1 to get true name length
+            topic_name = self._read_string(topic_name_length)
+            self.offset += 1
+            topic_name_array.append(ki.RequestTopic(topic_name=topic_name))
+
         response_partition_limit = self._read_int32()
         cursor = self._read_bytes(1)
         self.offset += 1
 
-        return ki.DescribeTopicPartitionsRequest(header=header,
-                                                 topics=[ki.RequestTopic(topic_name=topic_name)],
-                                                 response_partition_limit=response_partition_limit,
-                                                 cursor=cursor)
+        request_partition_return = ki.DescribeTopicPartitionsRequest(header=header,
+                                                                    topics=topic_name_array,
+                                                                    response_partition_limit=response_partition_limit,
+                                                                    cursor=cursor)
+                            
+        print(request_partition_return)
+        return request_partition_return
 
     def decode(self):
         self.offset = 4 # 4 bytes of message_size
