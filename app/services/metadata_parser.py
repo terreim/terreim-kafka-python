@@ -129,7 +129,7 @@ class ParseClusterMetadata(Helper):
             - Value (Record Type)
             - Headers Array Count -> 1-byte big-endian integer
         """
-        record_length = self._read_varint()
+        record_length = self._read_varint() # 62
         print(f"  [RECORD] At offset {self.offset}: Reading record of length {record_length}")
     
         attributes = self._read_bytes(1)
@@ -161,7 +161,7 @@ class ParseClusterMetadata(Helper):
         """
         Record Batch
             - ...
-            - Partition Leader Epoch -> 4-byte big-endian integer
+            - Partition Leader Epoch -> 4-byte big-endian integer 
             - Magic Byte -> 1-byte big-endian integer
             - CRC -> 4-byte big-endian integer
             - Attributes -> 2-byte big-endian integer
@@ -171,26 +171,27 @@ class ParseClusterMetadata(Helper):
             - Producer ID -> 8-byte big-endian integer
             - Producer Epoch -> 2-byte big-endian integer
             - Base Sequence -> 4-byte big-endian integer
-            - Records Length -> 4-byte big-endian integer
+            - Records Number -> 4-byte big-endian integer
         """
-        identifier = self._parse_offset_and_length()
-        print(f"\n[BATCH] At offset {self.offset}: Reading batch of length {identifier.batch_length}")
-    
-        partition_leader_epoch = self._read_int32()
-        magic_byte = self._read_bytes(1)
-        crc = self._read_int32()
-        attributes = self._read_int16()
-        last_offset_delta = self._read_int32()
-        base_timestamp = self._read_bytes(8)
-        max_timestamp = self._read_bytes(8)
-        producer_id = self._read_bytes(8)
-        producer_epoch = self._read_int16()
-        base_sequence = self._read_int32()
+        identifier = self._parse_offset_and_length() # 12
+        print(f"\n[BATCH] At offset {self.offset}: Reading batch of length {identifier.batch_length} of index {identifier.base_offset}")
+        batch_end_offset = self.offset + identifier.batch_length
 
-        records_length = self._read_int32()
+        partition_leader_epoch = self._read_int32() # 16
+        magic_byte = self._read_bytes(1) # 17
+        crc = self._read_int32() # 21
+        attributes = self._read_int16() # 23
+        last_offset_delta = self._read_int32() # 27
+        base_timestamp = self._read_bytes(8) # 35
+        max_timestamp = self._read_bytes(8) # 43
+        producer_id = self._read_bytes(8) # 51
+        producer_epoch = self._read_int16() # 53
+        base_sequence = self._read_int32() # 57
+
+        records_num = self._read_int32() # 61
 
         records = []
-        for _ in range(records_length):
+        while self.offset < batch_end_offset:
             records.append(self._parse_record())
 
         expected_end_offset = self.offset + identifier.batch_length
@@ -211,7 +212,7 @@ class ParseClusterMetadata(Helper):
                               records=records)
 
     def _initialize(self) -> list[mi.RecordBatch]:
-        while self.offset < len(self.data):
+        while self.offset < 500: # 
             record_batch = self._parse_record_batch()
             print(f"[BATCH PARSED] {record_batch}")
             self.record_batches.append(record_batch)
