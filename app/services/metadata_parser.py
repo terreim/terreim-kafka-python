@@ -28,7 +28,7 @@ class ParseClusterMetadata(Helper):
             - Schema
         """
         frame_version = self._read_bytes(1)
-        value_type = self._read_varint()
+        value_type = self._read_bytes(1)
         value_version = self._read_bytes(1)
         base_record = mi.BaseValueRecord(frame_version=frame_version, type=value_type, version=value_version)
                                            
@@ -98,7 +98,7 @@ class ParseClusterMetadata(Helper):
             case 12:
                 """
                 Schema (Feature Level Record)
-                    - Name length -> 1-byte big-endian integer
+                    - Name length -> unsigned variable size integer
                     - Name -> variable-length byte string
                     - Feature Level -> 2-byte big-endian integer
                     - Tagged Fields Count -> an unsigned variable size
@@ -119,28 +119,28 @@ class ParseClusterMetadata(Helper):
     def _parse_record(self) -> mi.Record:
         """
         Record 
-            - Length -> 1-byte big-endian integer
+            - Length -> unsigned variable size integer
             - Attributes -> 1-byte big-endian integer
-            - Timestamp Delta -> 1-byte big-endian integer
-            - Offset Delta -> 1-byte big-endian integer
-            - Key Length -> 1-byte big-endian integer
+            - Timestamp Delta -> signed variable size integer
+            - Offset Delta -> signed variable size integer
+            - Key Length -> 1-byte big-endian integer, length - 1
             - Key -> nullable 1-byte big-endian integer
-            - Value Length -> 1-byte big-endian integer
+            - Value Length -> unsigned variable size integer, length - 1
             - Value (Record Type)
-            - Headers Array Count -> 1-byte big-endian integer
+            - Headers Array Count -> unsigned variable size integer
         """
         record_length = self._read_varint() # 62
         print(f"  [RECORD] At offset {self.offset}: Reading record of length {record_length}")
     
         attributes = self._read_bytes(1)
-        timestamp_delta = self._read_varint()
-        offset_delta = self._read_varint()
+        timestamp_delta = self._read_signed_varint()
+        offset_delta = self._read_signed_varint()
         
-        key_length = self._read_varint()
-        key = self._read_bytes(key_length) if key_length != -1 else None
+        key_length = self._read_varint() - 1
+        key = self._read_bytes(key_length) if key_length != 0 else None
 
-        value_length = self._read_varint()
-        value = self._parse_record_value(value_length) if value_length != -1 else None
+        value_length = self._read_varint() - 1
+        value = self._parse_record_value(value_length) if value_length != 0 else None
 
         headers_count = self._read_varint()
         # Skipping headers parsing for now
@@ -193,7 +193,7 @@ class ParseClusterMetadata(Helper):
         records_num = self._read_int32() # 61
 
         records = []
-        while self.offset < batch_end_offset:
+        for _ in range(records_num):
             records.append(self._parse_record())
 
         if self.offset != batch_end_offset:

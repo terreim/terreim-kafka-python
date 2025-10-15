@@ -15,16 +15,27 @@ class Helper():
     def _read_array(self, count: int, element_reader) -> list:
         return [element_reader() for _ in range(count)]
     
-    def _read_varint(self) -> int:
-        val = int.from_bytes(self._read_bytes(1), "big")
-        return val
-        
+    def _read_varint(self) -> int: # I'm stoopid
+        result = 0
+        shift = 0
+        while True:
+            byte = self._read_bytes(1)[0]
+            result |= (byte & 0x7F) << shift
+            if (byte & 0x80) == 0:
+                break
+            shift += 7
+        return result
+
+    def _read_signed_varint(self) -> int:
+        unsigned = self._read_varint()
+        return (unsigned >> 1) ^ -(unsigned & 1)
+
     def _read_int16(self) -> int: # 2 bytes
-        val = int.from_bytes(self._read_bytes(2), "big")
+        val = int.from_bytes(self._read_bytes(2), "big", signed=True)
         return val
 
     def _read_int32(self) -> int: # 4 bytes
-        val = int.from_bytes(self._read_bytes(4), "big")
+        val = int.from_bytes(self._read_bytes(4), "big", signed=True)
         return val
 
     def _read_string(self, length: int, encoding: str = "utf-8") -> str:
@@ -39,13 +50,17 @@ class Helper():
     
     # --- Encode ---
     def _encode_bytes(self, int_data: int, byte_size: int) -> bytes:
-        bytes_data = int.to_bytes(int_data, byte_size, "big")
+        bytes_data = int.to_bytes(int_data, byte_size, "big", signed=True)
         # self.encode_offset += byte_size
         return bytes_data
 
-    def _encode_varint(self, int_data: int) -> bytes:
-        bytes_data = self._encode_bytes(int_data, 1)
-        return bytes_data
+    def _encode_varint(self, value: int) -> bytes:
+        result = bytearray()
+        while value > 0x7F:
+            result.append((value & 0x7F) | 0x80)
+            value >>= 7
+        result.append(value & 0x7F)
+        return bytes(result)
         
     def _encode_int16(self, int_data: int) -> bytes: # 2 bytes
         bytes_data = self._encode_bytes(int_data, 2)
