@@ -44,7 +44,7 @@ class ParseClusterMetadata(Helper):
                     - Tagged Fields Count -> an unsigned variable size
                 """
                 name_length = self._read_varint() - 1
-                name = self._read_string(name_length, "big")
+                name = self._read_string(name_length)
                 topic_uuid = self._read_uuid()
                 tagged_fields_count = self._read_varint()
                 value_topic_record = mi.ValueTopicRecord(base_record=base_record,
@@ -110,7 +110,7 @@ class ParseClusterMetadata(Helper):
                     - Tagged Fields Count -> an unsigned variable size
                 """
                 name_length = self._read_varint() - 1
-                name = self._read_string(name_length, "big")
+                name = self._read_string(name_length)
                 feature_level = self._read_int16()
                 tagged_fields_count = self._read_varint()
                 feature_level_record = mi.ValueFeatureLevelRecord(base_record=base_record,
