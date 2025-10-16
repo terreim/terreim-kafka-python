@@ -53,6 +53,8 @@ class Encoder(Helper):
             topic_id = response.topic_id.bytes
             
             partitions_length = self._encode_varint(len(response.partitions) + 1)
+            # print(f"Partitions length: {len(response.partitions)}")
+
             partitions = b''
             for partition in response.partitions:
                 partition_index = self._encode_int32(partition.partition_index)
@@ -62,6 +64,8 @@ class Encoder(Helper):
                 log_start_offset = self._encode_int64(partition.log_start_offset)
                 
                 aborted_transactions_length = self._encode_varint(len(partition.aborted_transactions) + 1)
+                # print(f"Aborted Transactions length: {len(partition.aborted_transactions)}")
+
                 aborted_transactions = b''
                 for transaction in partition.aborted_transactions:
                     producer_id = self._encode_int64(transaction.producer_id)
@@ -71,6 +75,7 @@ class Encoder(Helper):
                 preferred_read_replica = self._encode_int32(partition.preferred_read_replica)
                 
                 records_length = self._encode_varint(len(partition.records) + 1)
+                # print(f"Records length: {len(partition.records)}")
                 records = b''
                 # for record in partition.records:
                 #     attributes = self._encode_int8(record.attributes)
@@ -84,10 +89,11 @@ class Encoder(Helper):
 
             responses += (topic_id + partitions_length + partitions + self.tag_buffer)
         body = throttle_time_ms + error_code + session_id + responses_length + responses + self.tag_buffer
-        message = header.correlation_id + body
+        message = header.correlation_id + self.tag_buffer + body
         message_size = len(message)
         fr_response = self._encode_int32(message_size) + message
 
+        # print(f"debug: Response length: {responses_length} bytes")
         return fr_response
 
     def _encode_api_versions_response(self, header=ki.ResponseHeader):
