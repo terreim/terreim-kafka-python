@@ -83,7 +83,7 @@ class Encoder(Helper):
                     type = self._encode_int8(record.base_record.type)
                     version = self._encode_int8(record.base_record.version)
                     partition_id = self._encode_int32(record.partition_id)
-                    partition_topic_id = record.topic_uuid.bytes
+                    partition_topic_id = uuid.UUID(record.topic_uuid).bytes
                     
                     replica_array_length = self._encode_varint(len(record.replica_array) + 1)
                     replica_array = b''
