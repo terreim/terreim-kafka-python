@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from typing import Optional, List
 import uuid
-import metadata_interface as mi
+import app.interfaces.metadata_interface as mi
 
 # ----- Interface: Request Header -----
 @dataclass
