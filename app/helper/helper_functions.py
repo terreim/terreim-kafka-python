@@ -69,6 +69,10 @@ class Helper():
             value >>= 7
         result.append(value & 0x7F)
         return bytes(result)
+    
+    def _encode_int8(self, int_data: int) -> bytes: # 1 bytes
+        bytes_data = self._encode_bytes(int_data, 1)
+        return bytes_data
         
     def _encode_int16(self, int_data: int) -> bytes: # 2 bytes
         bytes_data = self._encode_bytes(int_data, 2)
@@ -76,6 +80,10 @@ class Helper():
 
     def _encode_int32(self, int_data: int) -> bytes: # 4 bytes
         bytes_data = self._encode_bytes(int_data, 4)
+        return bytes_data
+    
+    def _encode_int64(self, int_data: int) -> bytes: # 8 bytes
+        bytes_data = self._encode_bytes(int_data, 8)
         return bytes_data
     
     def _encode_string(self, str_data: str, encoding: str = "utf-8") -> bytes:

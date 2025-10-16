@@ -3,7 +3,7 @@ import binascii
 
 def send_request():
 
-    hex_string = "0000002c004b0000158ae89e000c6b61666b612d746573746572000306677261706500066170706c650000000003ff00"
+    hex_string = "000000300001001034287c5a000c6b61666b612d74657374657200000001f4000000017fffffff00000000000000000001010100"
     binary_data = binascii.unhexlify(hex_string)
   
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:

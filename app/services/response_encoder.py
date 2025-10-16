@@ -3,7 +3,7 @@ import app.interfaces.kafka_interface as ki
 from app.helper.helper_functions import Helper
 
 class Encoder(Helper): 
-    def __init__(self, data: ki.ApiVersionsResponse | ki.DescribeTopicPartitionsResponse):
+    def __init__(self, data: ki.FetchResponse | ki.ApiVersionsResponse | ki.DescribeTopicPartitionsResponse):
         super().__init__(data)
         self.data = data
         self.tag_buffer = b'\x00'
@@ -16,13 +16,78 @@ class Encoder(Helper):
         encoded_correlation_id = self._encode_int32(self.data.header.correlation_id)
         return ki.ResponseHeader(correlation_id=encoded_correlation_id)
 
-    def _encode_fetch_response():
-        ...
+    def _encode_fetch_response(self, header=ki.ResponseHeader) -> ki.FetchResponse:
+        """
+        Response header (v1)
+            - Correlation ID -> 4-byte integer
+            - Tag buffer -> single byte 0x00
+        Fetch Response (Version: 16)
+            throttle_time_ms => INT32
+            error_code => INT16
+            session_id => INT32
+            [responses]
+                topic_id => UUID
+                [partitions]
+                    partition_index => INT32
+                    error_code => INT16
+                    high_watermark => INT64
+                    last_stable_offset => INT64
+                    log_start_offset => INT64
+                    [aborted_transactions]
+                        producer_id => INT64
+                        first_offset => INT64
+                        _tagged_fields
+                    preferred_read_replica => INT32
+                    records => COMPACT_RECORDS
+                    _tagged_fields 
+                _tagged_fields 
+            _tagged_fields 
+        """
+        throttle_time_ms = self._encode_int32(self.data.throttle_time_ms)
+        error_code = self._encode_int16(self.data.error_code)
+        session_id = self._encode_int32(self.data.session_id)
+        responses = b''
+        for response in self.data.responses:
+            topic_id = response.topic_id.bytes
+
+            partitions = b''
+            for partition in response.partitions:
+                partition_index = self._encode_int32(partition.partition_index)
+                partition_error_code = self._encode_int16(partition.error_code)
+                high_watermark = self._encode_int64(partition.high_watermark)
+                last_stable_offset = self._encode_int64(partition.last_stable_offset)
+                log_start_offset = self._encode_int64(partition.log_start_offset)
+                
+                aborted_transactions = b''
+                for transaction in partition.aborted_transactions:
+                    producer_id = self._encode_int64(transaction.producer_id)
+                    first_offset= self._encode_int64(transaction.first_offset)
+                    aborted_transactions += (producer_id + first_offset + self.tag_buffer)
+
+                preferred_read_replica = self._encode_int32(partition.preferred_read_replica)
+                records = b''
+                # for record in partition.records:
+                #     attributes = self._encode_int8(record.attributes)
+                #     timestamp_delta = self._encode_varint(record.timestamp_delta)
+                #     offset_delta = self._encode_varint(record.offset_delta + 1)
+                #     key = self._encode_int8(record.key) if record.key else b''
+                #     value = record.value
+                #     headers = record.headers
+
+                partitions += (partition_index + partition_error_code + high_watermark + last_stable_offset + log_start_offset + aborted_transactions + preferred_read_replica + records + self.tag_buffer)
+
+            responses += (topic_id + partitions + self.tag_buffer)
+        body = throttle_time_ms + error_code + session_id + responses + self.tag_buffer
+        message = header.correlation_id + body
+        message_size = len(message)
+        fr_response = self._encode_int32(message_size) + message
+
+        return fr_response
 
     def _encode_api_versions_response(self, header=ki.ResponseHeader):
         """
         Response Header (v0)
-        - Correlation ID -> 4-byte integer
+            - Correlation ID -> 4-byte integer
         ApiVersions Response Body (v4)
             - Error Code -> 2-byte integer
             - Array Length -> API Versions array + 1, encoded as an unsigned varint of 1 byte
@@ -55,13 +120,12 @@ class Encoder(Helper):
     def _encode_describe_topic_partition_response(self, header=ki.ResponseHeader):
         """     
         Response Header (v1)
-        - Correlation ID -> 4-byte integer
-        - Tag buffer -> single byte 0x00
-         DescribeTopicPartitions Response Body (v0)
+            - Correlation ID -> 4-byte integer
+            - Tag buffer -> single byte 0x00
+        DescribeTopicPartitions Response Body (v0)
             - Throttle Time -> 4-byte integer
-            - Topics Array
-                - Array Length -> topics array + 1, encoded as an unsigned varint of 1 byte
-            - Topics -> List
+            - Array Length -> topics array + 1, encoded as an unsigned varint of 1 byte
+            - [Topics]
                 - Error Code -> 2-byte integer
                 - Topic Name        
                     - Length -> topic name + 1, encoded as an unsigned varint of 1 byte
@@ -162,8 +226,8 @@ class Encoder(Helper):
         # self.encode_offset = 4 # 4 bytes of message_size
         response_header = self._encode_response_header()
 
-        if isinstance(self.data, ki.ApiVersionsResponse):
-            return self._encode_api_versions_response(response_header)
+        if isinstance(self.data, ki.FetchResponse):
+            return self._encode_fetch_response(response_header)
         elif isinstance(self.data, ki.ApiVersionsResponse):
             return self._encode_api_versions_response(response_header)
         elif isinstance(self.data, ki.DescribeTopicPartitionsResponse):

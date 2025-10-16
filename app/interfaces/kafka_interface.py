@@ -122,7 +122,7 @@ class ResponseFetchTopicsPartition:
     log_start_offset: int
     aborted_transactions: list[ResponseFetchTopicsAbortedTransactions]
     preferred_read_replica: int
-    records: list[mi.RecordBatch]
+    records: list[any]
 
 @dataclass
 class ResponseFetchTopics:

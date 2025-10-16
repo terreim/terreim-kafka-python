@@ -162,11 +162,11 @@ class ParseClusterMetadata(Helper):
         #     header_value = self._read_bytes(header_value_length) if header_value_length != -1 else None
 
         record = mi.Record(attributes=attributes,
-                        timestamp_delta=timestamp_delta,
-                        offset_delta=offset_delta,
-                        key=key,
-                        value=value,
-                        headers=headers_count)
+                           timestamp_delta=timestamp_delta,
+                           offset_delta=offset_delta,
+                           key=key,
+                           value=value,
+                           headers=headers_count)
         # print(f"Record of batch: {record}")
         return record
         
