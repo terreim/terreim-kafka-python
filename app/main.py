@@ -51,7 +51,7 @@ def main():
                                         partitions = []
                                         for partition in topic.partitions:
                                             partitions.append(ki.ResponseFetchTopicsPartition(partition_index=partition.partition_index,
-                                                                                              error_code=error_code,
+                                                                                              error_code=100,
                                                                                               high_watermark=0,
                                                                                               last_stable_offset=0,
                                                                                               log_start_offset=partition.log_start_offset,
