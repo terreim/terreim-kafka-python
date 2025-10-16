@@ -110,7 +110,7 @@ class Decoder(Helper):
                                         forgotten_topics_data=forgotten_topics_data,
                                         rack_id=rack_id)
 
-        # print(f"Parsed Fetch request: {fetch_request}")
+        print(f"Parsed Fetch request: {fetch_request}")
         return fetch_request
     
     def _decode_api_versions_request(self, header = ki.RequestHeader) -> ki.ApiVersionsRequest:

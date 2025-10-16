@@ -46,10 +46,13 @@ class Encoder(Helper):
         throttle_time_ms = self._encode_int32(self.data.throttle_time_ms)
         error_code = self._encode_int16(self.data.error_code)
         session_id = self._encode_int32(self.data.session_id)
+
+        responses_length = self._encode_varint(len(self.data.responses) + 1)
         responses = b''
         for response in self.data.responses:
             topic_id = response.topic_id.bytes
-
+            
+            partitions_length = self._encode_varint(len(response.partitions) + 1)
             partitions = b''
             for partition in response.partitions:
                 partition_index = self._encode_int32(partition.partition_index)
@@ -58,6 +61,7 @@ class Encoder(Helper):
                 last_stable_offset = self._encode_int64(partition.last_stable_offset)
                 log_start_offset = self._encode_int64(partition.log_start_offset)
                 
+                aborted_transactions_length = self._encode_varint(len(partition.aborted_transactions) + 1)
                 aborted_transactions = b''
                 for transaction in partition.aborted_transactions:
                     producer_id = self._encode_int64(transaction.producer_id)
@@ -65,6 +69,8 @@ class Encoder(Helper):
                     aborted_transactions += (producer_id + first_offset + self.tag_buffer)
 
                 preferred_read_replica = self._encode_int32(partition.preferred_read_replica)
+                
+                records_length = self._encode_varint(len(partition.records) + 1)
                 records = b''
                 # for record in partition.records:
                 #     attributes = self._encode_int8(record.attributes)
@@ -74,10 +80,10 @@ class Encoder(Helper):
                 #     value = record.value
                 #     headers = record.headers
 
-                partitions += (partition_index + partition_error_code + high_watermark + last_stable_offset + log_start_offset + aborted_transactions + preferred_read_replica + records + self.tag_buffer)
+                partitions += (partition_index + partition_error_code + high_watermark + last_stable_offset + log_start_offset + aborted_transactions_length + aborted_transactions + preferred_read_replica + records_length + records + self.tag_buffer)
 
-            responses += (topic_id + partitions + self.tag_buffer)
-        body = throttle_time_ms + error_code + session_id + responses + self.tag_buffer
+            responses += (topic_id + partitions_length + partitions + self.tag_buffer)
+        body = throttle_time_ms + error_code + session_id + responses_length + responses + self.tag_buffer
         message = header.correlation_id + body
         message_size = len(message)
         fr_response = self._encode_int32(message_size) + message
