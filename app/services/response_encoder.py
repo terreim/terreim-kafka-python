@@ -25,13 +25,12 @@ class Encoder(Helper):
         - Correlation ID -> 4-byte integer
         ApiVersions Response Body (v4)
             - Error Code -> 2-byte integer
-            - API Versions Array
-                + Array Length -> API Versions array + 1, encoded as an unsigned varint of 1 byte
-            - API Versions -> List
-                + API Key -> 2-byte integer
-                + Min Supported API Version -> 2-byte integer
-                + Max Supported API Version -> 2-byte integer
-                + Tag Buffer -> single byte 0x00
+            - Array Length -> API Versions array + 1, encoded as an unsigned varint of 1 byte
+            - [API Versions]
+                - API Key -> 2-byte integer
+                - Min Supported API Version -> 2-byte integer
+                - Max Supported API Version -> 2-byte integer
+                - Tag Buffer -> single byte 0x00
             - Throttle Time -> 4-byte integer
             - Tag Buffer -> single byte 0x00
         """
@@ -69,7 +68,7 @@ class Encoder(Helper):
                     - Contents -> string encoded in UTF-8 of variable length
                 - Topic ID -> 16-byte UUID
                 - Is Internal -> boolean of 1 byte
-                - Partitions Array -> COMPACT_ARRAY of partitions
+                - [Partitions Array] -> COMPACT_ARRAY of partitions
                     - Array Length -> length + 1 encoded as an unsigned varint of 1 byte
                     - Partition
                         - Error Code -> 2-byte intege
@@ -78,10 +77,10 @@ class Encoder(Helper):
                         - Leader Epoch -> 4-byte integer
                         - Replica Nodes 
                             - Array Length -> replica nodes array + 1, encoded as an unsigned varint of 1 byte
-                            - Replica Node -> 4-byte integer
+                            - [Replica Node] -> 4-byte integer
                         - ISR Nodes
                             - Array Length -> ISR nodes array + 1, encoded as an unsigned varint of 1 byte
-                            - ISR Node -> 4-byte integer
+                            - [ISR Node] -> 4-byte integer
                         - Eligible Leader Replicas
                             - Array Length -> array of eligible leader replica node IDs (int32), encoded in 1 byte
                         - Last Known ELR
