@@ -59,7 +59,7 @@ def main():
                                                                                               preferred_read_replica=0,
                                                                                               records=[]))
                                             
-                                        responses.append(ki.ResponseFetchTopics(topic_id=topic.topic_id, partitions=partitions))
+                                        responses.append(ki.ResponseFetchTopics(topic_id=uuid.UUID(topic.topic_id), partitions=partitions))
                                     response_object = ki.FetchResponse(header=response_header,
                                                                        throttle_time_ms=0,
                                                                        error_code=error_code,

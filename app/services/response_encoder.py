@@ -48,6 +48,7 @@ class Encoder(Helper):
         session_id = self._encode_int32(self.data.session_id)
 
         responses_length = self._encode_varint(len(self.data.responses) + 1)
+        # print(f"Responses length: {len(self.data.responses)}")
         responses = b''
         for response in self.data.responses:
             topic_id = response.topic_id.bytes
@@ -93,7 +94,6 @@ class Encoder(Helper):
         message_size = len(message)
         fr_response = self._encode_int32(message_size) + message
 
-        # print(f"debug: Response length: {responses_length} bytes")
         return fr_response
 
     def _encode_api_versions_response(self, header=ki.ResponseHeader):
