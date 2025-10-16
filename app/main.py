@@ -45,19 +45,23 @@ def main():
                                 case 1:
                                     response_header = ki.ResponseHeader(correlation_id=request_object.header.correlation_id)
                                     error_code = 0 if request_object.header.api_version <= 16 else 35
+
+                                    # One topic can have multiple records
+                                    records_dict = {topic_id: [record for record in metadata_cache._find_partitions_by_uuid(topic_id)] for topic_id in [topic.topic_id for topic in request_object.topics]}
+                                    print(f"Metadata Dict: {records_dict}")
                                     responses = []
 
                                     for topic in request_object.topics:
                                         partitions = []
                                         for partition in topic.partitions:
                                             partitions.append(ki.ResponseFetchTopicsPartition(partition_index=partition.partition_index,
-                                                                                              error_code=100,
+                                                                                              error_code=0,
                                                                                               high_watermark=0,
                                                                                               last_stable_offset=0,
                                                                                               log_start_offset=partition.log_start_offset,
                                                                                               aborted_transactions=[],
                                                                                               preferred_read_replica=0,
-                                                                                              records=[]))
+                                                                                              records=records_dict.get(topic.topic_id, [])))
                                             
                                         responses.append(ki.ResponseFetchTopics(topic_id=uuid.UUID(topic.topic_id), partitions=partitions))
                                     response_object = ki.FetchResponse(header=response_header,
