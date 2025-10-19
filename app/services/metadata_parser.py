@@ -263,3 +263,13 @@ class MetadataCache(Helper):
                         found_partitions.append(record.value)
 
         return found_partitions if found_partitions else None
+    
+    def _find_batch_by_uuid(self, requested_id) -> bytes:
+        batches = b''
+        for batch in self.cluster_metadata:
+            for record in batch.records:
+                if hasattr(record, "topic_uuid"):
+                    if str(requested_id) == str(record.value.topic_uuid):
+                        batches += batch
+
+        return batches

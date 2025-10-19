@@ -47,7 +47,7 @@ def main():
                                     error_code = 0 if request_object.header.api_version <= 16 else 35
 
                                     # One topic can have multiple records
-                                    records_dict = {topic_id: [record for record in metadata_cache._find_partitions_by_uuid(topic_id)] for topic_id in [topic.topic_id for topic in request_object.topics]}
+                                    records_dict = {topic_id: [batch for batch in metadata_cache._find_batch_by_uuid(topic_id)] for topic_id in [topic.topic_id for topic in request_object.topics]}
                                     print(f"Metadata Dict: {records_dict}")
                                     responses = []
 
@@ -61,7 +61,7 @@ def main():
                                                                                               log_start_offset=partition.log_start_offset,
                                                                                               aborted_transactions=[],
                                                                                               preferred_read_replica=0,
-                                                                                              records=records_dict.get(topic.topic_id, [])))
+                                                                                              records=records_dict.get(topic.topic_id, []))) # This is Record Batch type
                                             
                                         responses.append(ki.ResponseFetchTopics(topic_id=uuid.UUID(topic.topic_id), partitions=partitions))
                                     response_object = ki.FetchResponse(header=response_header,

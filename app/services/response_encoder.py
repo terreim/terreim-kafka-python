@@ -79,39 +79,40 @@ class Encoder(Helper):
                 # print(f"Records length: {len(partition.records)}")
                 records = b''
                 for record in partition.records:
-                    frame_version = self._encode_int8(record.base_record.frame_version)
-                    type = self._encode_int8(record.base_record.type)
-                    version = self._encode_int8(record.base_record.version)
-                    partition_id = self._encode_int32(record.partition_id)
-                    partition_topic_id = uuid.UUID(record.topic_uuid).bytes
-                    
-                    replica_array_length = self._encode_varint(len(record.replica_array) + 1)
-                    replica_array = b''
-                    for rep_array in record.replica_array:
-                        replica = self._encode_int32(rep_array)
-                        replica_array += replica
+                        
+                        frame_version = self._encode_int8(record.base_record.frame_version)
+                        type = self._encode_int8(record.base_record.type)
+                        version = self._encode_int8(record.base_record.version)
+                        partition_id = self._encode_int32(record.partition_id)
+                        partition_topic_id = uuid.UUID(record.topic_uuid).bytes
+                        
+                        replica_array_length = self._encode_varint(len(record.replica_array) + 1)
+                        replica_array = b''
+                        for rep_array in record.replica_array:
+                            replica = self._encode_int32(rep_array)
+                            replica_array += replica
 
-                    in_sync_replica_array_length = self._encode_varint(len(record.in_sync_replica_array) + 1)
-                    in_sync_replica_array = b''
-                    for sync_array in record.in_sync_replica_array:
-                        s_array = self._encode_int32(sync_array)
-                        in_sync_replica_array += s_array
-                    
-                    removing_replicas_array_length = self._encode_varint(0 + 1)
-                    adding_replicas_array_length = self._encode_varint(0 + 1)
-                    leader = self._encode_int32(record.leader)
-                    leader_epoch = self._encode_int32(record.leader_epoch)
-                    partition_epoch = self._encode_int32(record.partition_epoch)
+                        in_sync_replica_array_length = self._encode_varint(len(record.in_sync_replica_array) + 1)
+                        in_sync_replica_array = b''
+                        for sync_array in record.in_sync_replica_array:
+                            s_array = self._encode_int32(sync_array)
+                            in_sync_replica_array += s_array
+                        
+                        removing_replicas_array_length = self._encode_varint(0 + 1)
+                        adding_replicas_array_length = self._encode_varint(0 + 1)
+                        leader = self._encode_int32(record.leader)
+                        leader_epoch = self._encode_int32(record.leader_epoch)
+                        partition_epoch = self._encode_int32(record.partition_epoch)
 
-                    directories_array_length = self._encode_varint(len(record.directories_array) + 1)
-                    directories_array = b''
-                    for directory in record.directories_array:
-                        directory_id = uuid.UUID(directory).bytes
-                        directories_array += directory_id
+                        directories_array_length = self._encode_varint(len(record.directories_array) + 1)
+                        directories_array = b''
+                        for directory in record.directories_array:
+                            directory_id = uuid.UUID(directory).bytes
+                            directories_array += directory_id
 
-                    tagged_fields_count = self._encode_varint(record.tagged_fields_count + 1)
-                    
-                    records += (frame_version + type + version + partition_id + partition_topic_id + replica_array_length + replica_array + in_sync_replica_array_length + in_sync_replica_array + removing_replicas_array_length + adding_replicas_array_length + leader + leader_epoch + partition_epoch + directories_array_length + directories_array + tagged_fields_count)
+                        tagged_fields_count = self._encode_varint(record.tagged_fields_count + 1)
+                        
+                        records += (frame_version + type + version + partition_id + partition_topic_id + replica_array_length + replica_array + in_sync_replica_array_length + in_sync_replica_array + removing_replicas_array_length + adding_replicas_array_length + leader + leader_epoch + partition_epoch + directories_array_length + directories_array + tagged_fields_count)
                 partitions += (partition_index + partition_error_code + high_watermark + last_stable_offset + log_start_offset + aborted_transactions_length + aborted_transactions + preferred_read_replica + records_length + records + self.tag_buffer)
             responses += (topic_id + partitions_length + partitions + self.tag_buffer)
         body = throttle_time_ms + error_code + session_id + responses_length + responses + self.tag_buffer
