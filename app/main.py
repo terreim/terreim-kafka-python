@@ -53,14 +53,15 @@ def main():
                                     for topic in request_object.topics:
                                         partitions = []
                                         for partition in topic.partitions:
+                                            found_records = records_dict.get(topic.topic_id, [])
                                             partitions.append(ki.ResponseFetchTopicsPartition(partition_index=partition.partition_index,
-                                                                                              error_code=0,
+                                                                                              error_code=0 if len(found_records) != 0 else 35,
                                                                                               high_watermark=0,
                                                                                               last_stable_offset=0,
                                                                                               log_start_offset=partition.log_start_offset,
                                                                                               aborted_transactions=[],
                                                                                               preferred_read_replica=0,
-                                                                                              records=records_dict.get(topic.topic_id, []))) # This is Record Batch type
+                                                                                              records=found_records))
                                             
                                         responses.append(ki.ResponseFetchTopics(topic_id=uuid.UUID(topic.topic_id), partitions=partitions))
                                     response_object = ki.FetchResponse(header=response_header,
