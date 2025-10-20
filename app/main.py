@@ -47,7 +47,7 @@ def main():
                                     error_code = 0 if request_object.header.api_version <= 16 else 35
 
                                     records_dict = {topic_id: [batch for batch in metadata_cache._find_batch_by_uuid(topic_id)] for topic_id in [topic.topic_id for topic in request_object.topics]}
-                                    print(f"Metadata Dict: {records_dict}")
+                                    # print(f"Metadata Dict: {records_dict}")
                                     responses = []
 
                                     for topic in request_object.topics:
