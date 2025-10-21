@@ -51,7 +51,7 @@ def main():
                                         partitions = []
                                         for partition in topic.partitions:
                                             partition_error_code = 0 if metadata_cache.topic_exist(topic.topic_id) else 100
-                                            batch = metadata_cache._find_batch_by_uuid(topic.topic_id)
+                                            # batch = metadata_cache._find_batch_by_uuid(topic.topic_id)
              
                                             partitions.append(ki.ResponseFetchTopicsPartition(partition_index=partition.partition_index,
                                                                                               error_code=partition_error_code,
@@ -60,7 +60,7 @@ def main():
                                                                                               log_start_offset=partition.log_start_offset,
                                                                                               aborted_transactions=[],
                                                                                               preferred_read_replica=-1,
-                                                                                              records=batch))
+                                                                                              records=b''))
                                             
                                         responses.append(ki.ResponseFetchTopics(topic_id=uuid.UUID(topic.topic_id), partitions=partitions))
                                     
