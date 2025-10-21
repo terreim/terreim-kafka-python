@@ -265,20 +265,18 @@ class MetadataCache(Helper):
         return found_partitions if found_partitions else None
     
     def _find_batch_by_uuid(self, requested_id) -> bytes:
-        batches = b''
         for batch in self.cluster_metadata:
             for record in batch.records:
-                if isinstance(record, mi.ValueTopicRecord):
+                if isinstance(record.value, mi.ValueTopicRecord):
                     if str(requested_id) == str(record.value.topic_uuid):
                         return batch
-        return None
+        return []
     
     # If a PartitionRecord exist with that topic_id, then that means a TopicRecord must exist with that topic_id
     def topic_exist(self, requested_id) -> bool:
         for batch in self.cluster_metadata:
             for record in batch.records:
-                if hasattr(record, "topic_uuid"):
+                if isinstance(record.value, mi.ValueTopicRecord):
                     if str(requested_id) == str(record.value.topic_uuid):
                         return True
-                    
         return False

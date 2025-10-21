@@ -45,36 +45,31 @@ def main():
                                 case 1:
                                     response_header = ki.ResponseHeader(correlation_id=request_object.header.correlation_id)
                                     error_code = 0 if request_object.header.api_version <= 16 else 35
-
                                     responses = []
 
                                     for topic in request_object.topics:
                                         partitions = []
                                         for partition in topic.partitions:
+                                            partition_error_code = 0 if metadata_cache.topic_exist(topic.topic_id) else 100
                                             batch = metadata_cache._find_batch_by_uuid(topic.topic_id)
-                                            if batch is None:
-                                                batch = []
-                                                error_code = 100
-                                            elif len(batch) == 0:
-                                                error_code = 0
-                                            else:
-                                                error_code = 0
-
+             
                                             partitions.append(ki.ResponseFetchTopicsPartition(partition_index=partition.partition_index,
-                                                                                              error_code=error_code,
+                                                                                              error_code=partition_error_code,
                                                                                               high_watermark=0,
                                                                                               last_stable_offset=0,
                                                                                               log_start_offset=partition.log_start_offset,
                                                                                               aborted_transactions=[],
-                                                                                              preferred_read_replica=0,
+                                                                                              preferred_read_replica=-1,
                                                                                               records=batch))
                                             
                                         responses.append(ki.ResponseFetchTopics(topic_id=uuid.UUID(topic.topic_id), partitions=partitions))
+                                    
                                     response_object = ki.FetchResponse(header=response_header,
                                                                        throttle_time_ms=0,
                                                                        error_code=error_code,
                                                                        session_id=request_object.session_id,
                                                                        responses=responses)
+                                    
                                 case 18:
                                     response_header = ki.ResponseHeader(correlation_id=request_object.header.correlation_id)
                                     error_code = 0 if request_object.header.api_version <= 4 else 35
