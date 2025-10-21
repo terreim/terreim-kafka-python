@@ -76,7 +76,7 @@ class Encoder(Helper):
                 preferred_read_replica = self._encode_int32(partition.preferred_read_replica)
                 
                 records_bytes = partition.records
-                records_length = self._encode_varint(len(records_bytes))
+                records_length = self._encode_varint(len(records_bytes) + 1)
                 
                 partitions += (partition_index + partition_error_code + high_watermark + last_stable_offset + log_start_offset + aborted_transactions_length + aborted_transactions + preferred_read_replica + records_length + records_bytes + self.tag_buffer)
             responses += (topic_id + partitions_length + partitions + self.tag_buffer)

@@ -52,14 +52,16 @@ def main():
                                         for partition in topic.partitions:
                                             partition_error_code = 0 if metadata_cache.topic_exist(topic.topic_id) else 100
                                             topic_name = metadata_cache._find_topic_name_by_uuid(topic.topic_id)
+                                            
+                                            batch_data = b''
                                             if topic_name:
                                                 log_path = f'/tmp/kraft-combined-logs/{topic_name}-{partition.partition_index}/00000000000000000000.log'
                                                         
-                                            try:
-                                                with open(log_path, 'rb') as f:
-                                                    batch_data = f.read()
-                                            except FileNotFoundError:
-                                                batch_data = b''
+                                                try:
+                                                    with open(log_path, 'rb') as f:
+                                                        batch_data = f.read()
+                                                except FileNotFoundError:
+                                                    batch_data = b''
 
                                             partitions.append(ki.ResponseFetchTopicsPartition(partition_index=partition.partition_index,
                                                                                               error_code=partition_error_code,
