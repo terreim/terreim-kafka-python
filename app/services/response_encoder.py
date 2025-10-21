@@ -75,7 +75,10 @@ class Encoder(Helper):
 
                 preferred_read_replica = self._encode_int32(partition.preferred_read_replica)
                 
-                records_bytes = partition.records
+                records_bytes = b''
+                for metadata_record in partition.records:
+                    records_bytes += metadata_record
+                
                 records_length = self._encode_varint(len(records_bytes))
 
                 # print(f"Records length: {len(partition.records)}")
