@@ -75,10 +75,7 @@ class Encoder(Helper):
 
                 preferred_read_replica = self._encode_int32(partition.preferred_read_replica)
                 
-                records_bytes = b''
-                for metadata_record in partition.records:
-                    records_bytes += metadata_record
-                
+                records_bytes = partition.records
                 records_length = self._encode_varint(len(records_bytes))
                 
                 partitions += (partition_index + partition_error_code + high_watermark + last_stable_offset + log_start_offset + aborted_transactions_length + aborted_transactions + preferred_read_replica + records_length + records_bytes + self.tag_buffer)
