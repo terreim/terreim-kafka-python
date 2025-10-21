@@ -46,22 +46,28 @@ def main():
                                     response_header = ki.ResponseHeader(correlation_id=request_object.header.correlation_id)
                                     error_code = 0 if request_object.header.api_version <= 16 else 35
 
-                                    records_dict = {topic_id: [batch for batch in metadata_cache._find_batch_by_uuid(topic_id)] for topic_id in [topic.topic_id for topic in request_object.topics]}
-                                    print(f"Metadata Dict: {records_dict}")
                                     responses = []
 
                                     for topic in request_object.topics:
                                         partitions = []
                                         for partition in topic.partitions:
-                                            found_records = records_dict.get(topic.topic_id, [])
+                                            batch = metadata_cache._find_batch_by_uuid(topic.topic_id)
+                                            if batch is None:
+                                                batch = []
+                                                error_code = 100
+                                            elif len(batch) == 0:
+                                                error_code = 0
+                                            else:
+                                                error_code = 0
+
                                             partitions.append(ki.ResponseFetchTopicsPartition(partition_index=partition.partition_index,
-                                                                                              error_code=0 if len(found_records) != 0 else 100,
+                                                                                              error_code=error_code,
                                                                                               high_watermark=0,
                                                                                               last_stable_offset=0,
                                                                                               log_start_offset=partition.log_start_offset,
                                                                                               aborted_transactions=[],
                                                                                               preferred_read_replica=0,
-                                                                                              records=found_records))
+                                                                                              records=batch))
                                             
                                         responses.append(ki.ResponseFetchTopics(topic_id=uuid.UUID(topic.topic_id), partitions=partitions))
                                     response_object = ki.FetchResponse(header=response_header,

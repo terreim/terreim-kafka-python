@@ -244,7 +244,7 @@ class MetadataCache(Helper):
         self.cluster_metadata = ParseClusterMetadata(metadata)._initialize()
         # print(f"\n--- METADATA CACHE INITIALIZED ---\n{self.cluster_metadata}\n")
 
-    def _find_topic_by_name(self, requested_topic_name) -> str:
+    def _find_topic_by_name(self, requested_topic_name: str) -> str:
         found_topic = None
         for batch in self.cluster_metadata:
             for record in batch.records:
@@ -268,8 +268,17 @@ class MetadataCache(Helper):
         batches = b''
         for batch in self.cluster_metadata:
             for record in batch.records:
+                if isinstance(record, mi.ValueTopicRecord):
+                    if str(requested_id) == str(record.value.topic_uuid):
+                        return batch
+        return None
+    
+    # If a PartitionRecord exist with that topic_id, then that means a TopicRecord must exist with that topic_id
+    def topic_exist(self, requested_id) -> bool:
+        for batch in self.cluster_metadata:
+            for record in batch.records:
                 if hasattr(record, "topic_uuid"):
                     if str(requested_id) == str(record.value.topic_uuid):
-                        batches += batch
-
-        return batches
+                        return True
+                    
+        return False
