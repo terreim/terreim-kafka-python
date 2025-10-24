@@ -1,5 +1,6 @@
 import app.interfaces.kafka_interface as ki
 from app.helper.helper_functions import Helper
+from app.services.metadata_parser import ParseClusterMetadata
 
 class Decoder(Helper):
     def __init__(self, data: bytes):
@@ -28,6 +29,92 @@ class Decoder(Helper):
 
         return ki.RequestHeader(api_key, api_version, correlation_id, client_id_contents)
     
+    def _decode_produce_request(self, header = ki.RequestHeader) -> ki.ProduceRequest:
+        """
+        Produce Request Body (v11)
+            - Transactional ID => COMPACT_NULLABLE_STRING - length N + 1 UNSIGNED_VARINT
+            - Required ACKs => 2-byte big-endian integer
+            - Timeout => 4-byte big-endian integer
+            - Topic Array Length => an unsigned varint
+            - [Topics Array]
+                - Topic
+                    - Topic Name
+                        - String Length => as an unsigned varint, length of the string + 1
+                        - String Content => variable length string
+                    - Array Length => length of the partitions array + 1, encoded as an unsigned varint
+                    - [Partitions Array]
+                        - Partition
+                            - Partition Index => 4-byte big-endian integer
+                            - Record Batch Size => length of the record batch + 1, encoded as an unsigned varint
+                            - [Record Batch Array]
+                                - Record Batch
+                                    - Base Offset => 8-byte big-endian integer
+                                    - Batch Size => 4-byte big-endian integer
+                                    - Partition Leader Epoch -> 4-byte big-endian integer 
+                                    - Magic Byte -> 1-byte big-endian integer
+                                    - CRC32 -> 4-byte big-endian integer
+                                    - Attributes -> 2-byte big-endian integer
+                                    - Last Offset Delta -> 4-byte big-endian integer
+                                    - First Timestamp -> 8-byte big-endian integer
+                                    - Last Timestamp -> 8-byte big-endian integer
+                                    - Producer ID -> 8-byte big-endian integer
+                                    - Producer Epoch -> 2-byte big-endian integer
+                                    - Base Sequence -> 4-byte big-endian integer
+                                    - Records Number -> 4-byte big-endian integer
+                                    - [Records Array]
+                                        - Record                       
+                                            - Length -> a signed varint
+                                            - Attributes -> 1-byte big-endian integer
+                                            - Timestamp Delta -> a signed varint
+                                            - Offset Delta -> a signed varint
+                                            - Key Length -> a signed varint, length - 1
+                                            - Key -> nullable 1-byte big-endian integer
+                                            - Value Length -> a signed varint, length - 1
+                                            - Value -> variable size string
+                                            - Headers Array Count -> a signed varint
+                            - Tag Buffer => single byte 0x00
+                    - Tag Buffer => single byte 0x00
+            - Tag Buffer => single byte 0x00
+        """
+        transactional_id = self._read_varint()
+        required_acks = self._read_int16()
+        timeout = self._read_int32()
+        topic_array_length = self._read_varint()
+
+        topic_data = []
+        for i in range(topic_array_length):
+            string_length = self._read_varint()
+            topic_name = self._read_string(string_length - 1)
+            partition_array_length = self._read_varint()
+
+            partitions = []
+            for j in range(partition_array_length):
+                partition_index = self._read_int32()
+                record_batch_array_length = self._read_varint()
+
+                records_batches = []
+                while record_batch_array_length > 0:
+                    current_batch = ParseClusterMetadata._parse_record_batch()
+                    records_batches.append(current_batch)
+                    record_batch_array_length -= len(current_batch)
+                
+                self.offset += 1
+                partitions.append(ki.ProducePartitionRequest(partition_index=partition_index,
+                                                             records=records_batches))
+            
+            self.offset += 1
+            topic_data.append(ki.ProduceTopicRequest(topic_name=topic_name,
+                                                     partitions=partitions))
+
+        self.offset += 1
+        produce_request = ki.ProduceRequest(transactional_id=transactional_id,
+                                            required_acks=required_acks,
+                                            timeout=timeout,
+                                            topic_data=topic_data)
+        print(f"Parsed Produce request: {produce_request}")
+        return produce_request
+    
+
     def _decode_fetch_request(self, header = ki.RequestHeader) -> ki.FetchRequest:
         """
         Fetch Request Body (v16)
@@ -113,8 +200,10 @@ class Decoder(Helper):
         print(f"Parsed Fetch request: {fetch_request}")
         return fetch_request
     
+    
     def _decode_api_versions_request(self, header = ki.RequestHeader) -> ki.ApiVersionsRequest:
         return ki.ApiVersionsRequest(header=header)
+    
     
     def _decode_describe_topic_partitions_request(self, header = ki.RequestHeader) -> ki.DescribeTopicPartitionsRequest:
         """
@@ -149,6 +238,7 @@ class Decoder(Helper):
                             
         # print(request_partition_return)
         return request_partition_return
+    
 
     def decode(self):
         self.offset = 4 # 4 bytes of message_size

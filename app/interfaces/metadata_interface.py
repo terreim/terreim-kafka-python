@@ -62,8 +62,8 @@ class RecordBatch:
     crc: int
     attributes: int
     last_offset_delta: int
-    base_timestamp: int
-    max_timestamp: int
+    timestamp_start: int
+    timestamp_end: int
     producer_id: int
     producer_epoch: int
     base_sequence: int

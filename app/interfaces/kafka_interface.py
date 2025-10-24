@@ -136,3 +136,36 @@ class FetchResponse:
     error_code: int
     session_id: int
     responses: list[ResponseFetchTopics]
+
+
+# ----- Interfaces: Produce (0) -----
+class ProducePartitionRequest:
+    partition_index: int
+    records: list[mi.RecordBatch]
+
+class ProduceTopicRequest:
+    topic_name: str
+    partitions: list[ProducePartitionRequest]
+
+class ProduceRequest:
+    transactional_id: Optional[str]
+    required_acks: int
+    timeout: int
+    topic_data: list[ProduceTopicRequest]
+
+class ProducePartitionResponse:
+    partition_id: int
+    error_code: int
+    base_offset: int
+    log_append_time: int
+    log_start_offset: int
+    errors_array_length: int # Assuming no error for now
+    error_message: str
+
+class ProduceTopicResponse:
+    topic_name: str
+    partitions: list[ProducePartitionResponse]
+
+class ProduceResponse:
+    topic_array: list[ProduceTopicResponse]
+    throttle_time: int
