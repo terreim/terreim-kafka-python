@@ -1,8 +1,8 @@
 import app.interfaces.metadata_interface as mi
 from app.helper.helper_functions import Helper
 
-class ParseClusterMetadata(Helper):
-    def __init__(self, data):
+class RecordBatchParser(Helper):
+    def __init__(self, data: bytes):
         super().__init__(data)
         self.data = data
         self.record_batches = []
@@ -241,7 +241,7 @@ class MetadataCache(Helper):
                 metadata = f.read()
         except FileNotFoundError:
             metadata = b''
-        self.cluster_metadata = ParseClusterMetadata(metadata)._initialize()
+        self.cluster_metadata = RecordBatchParser(metadata)._initialize()
         # print(f"\n--- METADATA CACHE INITIALIZED ---\n{self.cluster_metadata}\n")
 
     def _find_topic_by_name(self, requested_topic_name: str) -> str:

@@ -1,6 +1,6 @@
 import app.interfaces.kafka_interface as ki
 from app.helper.helper_functions import Helper
-from app.services.metadata_parser import ParseClusterMetadata
+from app.services.metadata_parser import RecordBatchParser
 
 class Decoder(Helper):
     def __init__(self, data: bytes):
@@ -90,13 +90,14 @@ class Decoder(Helper):
             partitions = []
             for j in range(partition_array_length):
                 partition_index = self._read_int32()
-                record_batch_array_length = self._read_varint()
+                record_batch_size = self._read_varint()
 
                 records_batches = []
-                while record_batch_array_length > 0:
-                    current_batch = ParseClusterMetadata._parse_record_batch()
-                    records_batches.append(current_batch)
-                    record_batch_array_length -= len(current_batch)
+                if record_batch_size > 0:
+                    batch_bytes = self._read_bytes(record_batch_size)
+                    
+                    batch_parser = RecordBatchParser(batch_bytes)
+                    record_batches = batch_parser._initialize()
                 
                 self.offset += 1
                 partitions.append(ki.ProducePartitionRequest(partition_index=partition_index,
