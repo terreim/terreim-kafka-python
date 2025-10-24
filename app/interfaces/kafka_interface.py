@@ -139,20 +139,24 @@ class FetchResponse:
 
 
 # ----- Interfaces: Produce (0) -----
+@dataclass
 class ProducePartitionRequest:
     partition_index: int
     records: list[mi.RecordBatch]
 
+@dataclass
 class ProduceTopicRequest:
     topic_name: str
     partitions: list[ProducePartitionRequest]
 
+@dataclass
 class ProduceRequest:
     transactional_id: Optional[str]
     required_acks: int
     timeout: int
     topic_data: list[ProduceTopicRequest]
 
+@dataclass
 class ProducePartitionResponse:
     partition_id: int
     error_code: int
@@ -162,10 +166,12 @@ class ProducePartitionResponse:
     errors_array_length: int # Assuming no error for now
     error_message: str
 
+@dataclass
 class ProduceTopicResponse:
     topic_name: str
     partitions: list[ProducePartitionResponse]
 
+@dataclass
 class ProduceResponse:
     topic_array: list[ProduceTopicResponse]
     throttle_time: int

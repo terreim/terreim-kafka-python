@@ -11,6 +11,7 @@ from app.services.metadata_parser import MetadataCache
 sel = selectors.DefaultSelector()
 
 SUPPORTED_API_VERSIONS = [
+    ki.ApiVersion(api_key=0, min_version=0, max_version=11),
     ki.ApiVersion(api_key=1, min_version=0, max_version=16),
     ki.ApiVersion(api_key=18, min_version=0, max_version=4),
     ki.ApiVersion(api_key=75, min_version=0, max_version=0),
@@ -42,6 +43,32 @@ def main():
                             
                             response_object = None
                             match request_object.header.api_key:
+                                case 0: 
+                                    response_header = ki.ResponseHeader(correlation_id=request_object.header.correlation_id)
+                                    error_code = 0 if request_object.header.api_version <= 11 else 35
+                                    topic_array = []
+
+                                    for topic in request_object.topic_data:
+                                        partitions = []
+                                        topic_name = topic.topic_name
+
+                                        for partition in topic.partitions:
+                                            partition_index = partition.partition_index
+
+                                            partitions.append(ki.ProducePartitionResponse(partition_id=partition_index,
+                                                                                          error_code=0 if metadata_cache._find_topic_by_name(topic_name) else 100,
+                                                                                          base_offset=0,
+                                                                                          log_append_time=0,
+                                                                                          log_start_offset=0,
+                                                                                          errors_array_length=0,
+                                                                                          error_message=0))
+
+                                        topic_array.append(ki.ProduceTopicResponse(topic_name=topic_name,
+                                                                                   partitions=partitions))
+                                    
+                                    response_object = ki.ProduceResponse(topic_array=topic_array,
+                                                                         throttle_time=0)
+
                                 case 1:
                                     response_header = ki.ResponseHeader(correlation_id=request_object.header.correlation_id)
                                     error_code = 0 if request_object.header.api_version <= 16 else 35

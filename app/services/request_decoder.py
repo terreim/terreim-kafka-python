@@ -245,6 +245,8 @@ class Decoder(Helper):
         header = self._decode_request_header()
 
         match header.api_key:
+            case 0:
+                return self._decode_produce_request(header)
             case 1:
                 return self._decode_fetch_request(header)
             case 18:
