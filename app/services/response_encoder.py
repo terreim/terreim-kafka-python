@@ -75,8 +75,8 @@ class Encoder(Helper):
         pr_response = self._encode_int32(message_size) + message
 
         return pr_response
-    
-    
+
+
     def _encode_fetch_response(self, header=ki.ResponseHeader) -> ki.FetchResponse:
         """
         Response header (v1)
