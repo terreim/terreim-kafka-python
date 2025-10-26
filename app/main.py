@@ -56,7 +56,8 @@ def main():
                                             partition_index = partition.partition_index
 
                                             partitions.append(ki.ProducePartitionResponse(partition_id=partition_index,
-                                                                                          error_code=0 if metadata_cache._find_topic_by_name(topic_name) else 3,
+                                                                                        #   error_code=0 if metadata_cache._find_topic_by_name(topic_name) else 3,
+                                                                                          error_code=3,
                                                                                           base_offset=-1,
                                                                                           log_append_time=-1,
                                                                                           log_start_offset=-1,
