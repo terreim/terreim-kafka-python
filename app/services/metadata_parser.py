@@ -163,7 +163,7 @@ class RecordBatchParser(Helper):
         if self.is_metadata:
             value = self._parse_record_value(value_length) if value_length != -1 else None
         else:
-            value = self._read_string(value_length)
+            value = self._read_bytes(value_length)
 
         headers_count = self._read_varint()
         # Skipping headers parsing for now
