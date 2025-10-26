@@ -66,7 +66,8 @@ def main():
                                         topic_array.append(ki.ProduceTopicResponse(topic_name=topic_name,
                                                                                    partitions=partitions))
                                     
-                                    response_object = ki.ProduceResponse(topic_array=topic_array,
+                                    response_object = ki.ProduceResponse(header=response_header,
+                                                                         topic_array=topic_array,
                                                                          throttle_time=0)
 
                                 case 1:

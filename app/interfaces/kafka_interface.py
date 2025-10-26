@@ -151,6 +151,7 @@ class ProduceTopicRequest:
 
 @dataclass
 class ProduceRequest:
+    header: RequestHeader
     transactional_id: Optional[str]
     required_acks: int
     timeout: int
@@ -173,5 +174,6 @@ class ProduceTopicResponse:
 
 @dataclass
 class ProduceResponse:
+    header: ResponseHeader
     topic_array: list[ProduceTopicResponse]
     throttle_time: int

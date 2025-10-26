@@ -2,9 +2,10 @@ import app.interfaces.metadata_interface as mi
 from app.helper.helper_functions import Helper
 
 class RecordBatchParser(Helper):
-    def __init__(self, data: bytes):
+    def __init__(self, data: bytes, is_metadata: bool = False):
         super().__init__(data)
         self.data = data
+        self.is_metadata = is_metadata
         self.record_batches = []
 
     def _parse_offset_and_length(self) -> mi.BatchIdentifier:
@@ -27,12 +28,17 @@ class RecordBatchParser(Helper):
             - Version -> 1-byte big-endian integer
             - Schema
         """
+        start_offset = self.offset
+        
         frame_version = self._read_int8()
         value_type = self._read_int8()
         value_version = self._read_int8()
+
+        bytes_read = self.offset - start_offset
+    
         base_record = mi.BaseValueRecord(frame_version=frame_version, type=value_type, version=value_version)
 
-        # print(f"Base Record Value: {base_record}")    
+        print(f"[VALUE] At offset {self.offset}. Base Record Value: {base_record}")    
 
         match value_type:
             case 2:
@@ -122,7 +128,9 @@ class RecordBatchParser(Helper):
                 # print(f" Value Type 12 Found: {feature_level_record}")
                 return feature_level_record
             case _:
-                self._read_bytes(length)
+                remaining_bytes = length - bytes_read
+                if remaining_bytes > 0:
+                    self._read_bytes(remaining_bytes)
                 return None
 
     def _parse_record(self) -> mi.Record:
@@ -139,19 +147,23 @@ class RecordBatchParser(Helper):
             - Headers Array Count -> unsigned variable size integer
         """
         record_length = self._read_signed_varint() # 62
-        # print(f"  [RECORD] At offset {self.offset}: Reading record of length {record_length}")
+        print(f"  [RECORD] At offset {self.offset}: Reading record of length {record_length}")
     
         attributes = self._read_int8()
         timestamp_delta = self._read_signed_varint()
         offset_delta = self._read_signed_varint()
         
         key_length = self._read_signed_varint()
-        # print(f"Key length: {key_length}")
+        print(f"Key length: {key_length}")
         key = self._read_bytes(key_length) if key_length != -1 else None
 
         value_length = self._read_signed_varint()
-        # print(f"Value length: {value_length}")
-        value = self._parse_record_value(value_length) if value_length != -1 else None
+        print(f"Value length: {value_length}")
+
+        if self.is_metadata:
+            value = self._parse_record_value(value_length) if value_length != -1 else None
+        else:
+            value = self._read_string(value_length)
 
         headers_count = self._read_varint()
         # Skipping headers parsing for now
@@ -167,7 +179,7 @@ class RecordBatchParser(Helper):
                            key=key,
                            value=value,
                            headers=headers_count)
-        # print(f"Record of batch: {record}")
+        print(f"Record of batch: {record}")
         return record
         
     def _parse_record_batch(self) -> mi.RecordBatch:
@@ -189,8 +201,8 @@ class RecordBatchParser(Helper):
         identifier = self._parse_offset_and_length() # 12
         batch_start_offset = self.offset  # Absolutely forgot to capture the offset.
         batch_end_offset = batch_start_offset + identifier.batch_length  # 12 + 79 = 91
-        # print(f"\n[BATCH] At offset {self.offset}: Reading batch of length {identifier.batch_length}")
-        # print(f"  Batch should end at offset {batch_end_offset}")
+        print(f"\n[BATCH] At offset {self.offset}: Reading batch of length {identifier.batch_length}")
+        print(f"  Batch should end at offset {batch_end_offset}")
     
         partition_leader_epoch = self._read_int32() # 16
         magic_byte = self._read_int8() # 17
@@ -204,7 +216,7 @@ class RecordBatchParser(Helper):
         base_sequence = self._read_int32() # 57
 
         records_num = self._read_int32() # 61
-        # print(f"   Number of records to parse in Batch: {records_num}")
+        print(f"   Number of records to parse in Batch: {records_num}")
 
         records = []
         for _ in range(records_num):
@@ -213,18 +225,21 @@ class RecordBatchParser(Helper):
         if self.offset != batch_end_offset:
             print(f"Error: Expected end {batch_end_offset}, but at {self.offset}")
 
-        return mi.RecordBatch(identifier=identifier,
-                              partition_leader_epoch=partition_leader_epoch,
-                              magic_byte=magic_byte,
-                              crc=crc,
-                              attributes=attributes,
-                              last_offset_delta=last_offset_delta,
-                              timestamp_start=base_timestamp,
-                              timestamp_end=max_timestamp,
-                              producer_id=producer_id,
-                              producer_epoch=producer_epoch,
-                              base_sequence=base_sequence,
-                              records=records)
+        parsed_batch = mi.RecordBatch(identifier=identifier,
+                                    partition_leader_epoch=partition_leader_epoch,
+                                    magic_byte=magic_byte,
+                                    crc=crc,
+                                    attributes=attributes,
+                                    last_offset_delta=last_offset_delta,
+                                    timestamp_start=base_timestamp,
+                                    timestamp_end=max_timestamp,
+                                    producer_id=producer_id,
+                                    producer_epoch=producer_epoch,
+                                    base_sequence=base_sequence,
+                                    records=records)
+
+        print(f"Record Batch: {parsed_batch}")
+        return parsed_batch
 
     def _initialize(self) -> list[mi.RecordBatch]:
         while self.offset < len(self.data):

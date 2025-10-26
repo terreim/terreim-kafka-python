@@ -26,8 +26,9 @@ class Decoder(Helper):
         client_id_contents = self._read_string(client_id_length)
 
         self.offset += 1
-
-        return ki.RequestHeader(api_key, api_version, correlation_id, client_id_contents)
+        header = ki.RequestHeader(api_key, api_version, correlation_id, client_id_contents)
+        print(f"Header: {header}")
+        return header
     
     def _decode_produce_request(self, header = ki.RequestHeader) -> ki.ProduceRequest:
         """
@@ -76,39 +77,55 @@ class Decoder(Helper):
                     - Tag Buffer => single byte 0x00
             - Tag Buffer => single byte 0x00
         """
+        print(f"1. Bytes to parse: {len(self.data)}. \n  Offset is now at: {self.offset}. \n   Bytes available left: {len(self.data) - self.offset}.")
+                
         transactional_id = self._read_varint()
         required_acks = self._read_int16()
         timeout = self._read_int32()
-        topic_array_length = self._read_varint()
-
+        topic_array_length = self._read_varint() - 1
+        print(f"2. Topic Array Length: {topic_array_length}.  Offset is now at: {self.offset}. \n   Bytes available left: {len(self.data) - self.offset}.")
+                
         topic_data = []
         for i in range(topic_array_length):
             string_length = self._read_varint()
             topic_name = self._read_string(string_length - 1)
-            partition_array_length = self._read_varint()
-
+            partition_array_length = self._read_varint() - 1
+            print(f"3. Partition Array Length: {partition_array_length}. Offset is now at: {self.offset}. \n   Bytes available left: {len(self.data) - self.offset}.")
+                
             partitions = []
             for j in range(partition_array_length):
+                print(f"4.  Offset is now at: {self.offset}. \n   Bytes available left: {len(self.data) - self.offset}.")
                 partition_index = self._read_int32()
                 record_batch_size = self._read_varint()
 
                 records_batches = []
                 if record_batch_size > 0:
+                    print(f"5. Offset is now at: {self.offset}. \n Bytes available left: {len(self.data) - self.offset}.")
                     batch_bytes = self._read_bytes(record_batch_size)
+                    print(f"6.  Batch size: {len(batch_bytes)}. Offset is now at: {self.offset}. \n Bytes available left: {len(self.data) - self.offset}.")
                     
-                    batch_parser = RecordBatchParser(batch_bytes)
-                    record_batches = batch_parser._initialize()
+                    batch_parser = RecordBatchParser(batch_bytes, is_metadata=False)
+                    records_batches = batch_parser._initialize()
+                    print(f"7.  Offset is now at: {self.offset}. \n Bytes available left: {len(self.data) - self.offset}.")
+                    
                 
                 self.offset += 1
+                print(f"8.  Offset is now at: {self.offset}. \n Bytes available left: {len(self.data) - self.offset}.")
+                    
                 partitions.append(ki.ProducePartitionRequest(partition_index=partition_index,
                                                              records=records_batches))
             
             self.offset += 1
+            print(f"9.  Offset is now at: {self.offset}. \n Bytes available left: {len(self.data) - self.offset}.")
+                    
             topic_data.append(ki.ProduceTopicRequest(topic_name=topic_name,
                                                      partitions=partitions))
 
         self.offset += 1
-        produce_request = ki.ProduceRequest(transactional_id=transactional_id,
+        print(f"10.  Offset is now at: {self.offset}. \n Bytes available left: {len(self.data) - self.offset}.")
+               
+        produce_request = ki.ProduceRequest(header=header,
+                                            transactional_id=transactional_id,
                                             required_acks=required_acks,
                                             timeout=timeout,
                                             topic_data=topic_data)
