@@ -60,7 +60,7 @@ def main():
                                                                                             error_code=3,
                                                                                             base_offset=0,
                                                                                             log_append_time=-1,
-                                                                                            log_start_offset=-1,
+                                                                                            log_start_offset=0,
                                                                                             errors_array_length=0,
                                                                                             error_message=0))
 
@@ -77,7 +77,7 @@ def main():
                                                                                             error_code=error_code,
                                                                                             base_offset=0,
                                                                                             log_append_time=-1,
-                                                                                            log_start_offset=-1,
+                                                                                            log_start_offset=0,
                                                                                             errors_array_length=0,
                                                                                             error_message=0))
 
