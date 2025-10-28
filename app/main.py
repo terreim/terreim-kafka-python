@@ -75,7 +75,7 @@ def main():
 
                                                 partitions.append(ki.ProducePartitionResponse(partition_id=partition.partition_index,
                                                                                             error_code=error_code,
-                                                                                            base_offset=0,
+                                                                                            base_offset=-1,
                                                                                             log_append_time=-1,
                                                                                             log_start_offset=0,
                                                                                             errors_array_length=0,
