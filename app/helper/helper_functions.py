@@ -62,7 +62,6 @@ class Helper():
         if int_data < 0:
             int_data = (1 << (byte_size * 8)) + int_data
         bytes_data = int.to_bytes(int_data, byte_size, "big", signed=False)
-        # self.encode_offset += byte_size
         return bytes_data
 
     def _encode_varint(self, value: int) -> bytes:
