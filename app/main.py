@@ -44,6 +44,7 @@ def main():
                             response_object = None
                             match request_object.header.api_key:
                                 case 0: 
+                                    record_batch_parser = RecordBatchParser(data)
                                     response_header = ki.ResponseHeader(correlation_id=request_object.header.correlation_id)
                                     error_code = 0 if request_object.header.api_version <= 11 else 35
                                     
@@ -77,6 +78,14 @@ def main():
                                                     base_offset = 0
                                                     log_start_offset = 0
 
+                                                    log_path = f"/tmp/kraft-combined-logs/{topic_name}-{partition.partition_index}/00000000000000000000.log"
+
+                                                    for record_batch in partition.records:
+                                                        batch_bytes = Encoder.encode_record_batch(record_batch)
+
+                                                        with open(log_path, 'ab') as f:
+                                                            f.write(batch_bytes)
+
                                                 partitions.append(ki.ProducePartitionResponse(partition_id=partition.partition_index,
                                                                                             error_code=error_code,
                                                                                             base_offset=base_offset,
@@ -100,7 +109,7 @@ def main():
                                     for topic in request_object.topics:
                                         partitions = []
                                         for partition in topic.partitions:
-                                            partition_error_code = 0 if metadata_cache.topic_exist(topic.topic_id) else 100
+                                            partition_error_code = 0 if metadata_cache._topic_exist(topic.topic_id) else 100
                                             topic_name = metadata_cache._find_topic_name_by_uuid(topic.topic_id)
                                             
                                             batch_data = b''

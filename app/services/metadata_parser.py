@@ -288,7 +288,7 @@ class MetadataCache(Helper):
         return None
     
     # If a PartitionRecord exist with that topic_id, then that means a TopicRecord must exist with that topic_id
-    def topic_exist(self, requested_id) -> bool:
+    def _topic_exist(self, requested_id) -> bool:
         for batch in self.cluster_metadata:
             for record in batch.records:
                 if isinstance(record.value, mi.ValueTopicRecord):

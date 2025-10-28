@@ -1,4 +1,5 @@
 import uuid
+import zlib
 
 class Helper():
     def __init__(self, data):
@@ -70,6 +71,10 @@ class Helper():
         result.append(value & 0x7F)
         return bytes(result)
     
+    def _encode_signed_varint(self, value: int) -> bytes:
+        unsigned = (value << 1) ^ (value >> 31)
+        return self._encode_varint(unsigned)
+    
     def _encode_int8(self, int_data: int) -> bytes: # 1 bytes
         bytes_data = self._encode_bytes(int_data, 1)
         return bytes_data
@@ -97,3 +102,6 @@ class Helper():
         bytes_data = bool.to_bytes(bool_data, byte_size, "big")
         # self.encode_offset += byte_size
         return bytes_data
+    
+    def _calculate_crc32(self, data: bytes) -> int:
+        return zlib.crc32(data) & 0xffffffff

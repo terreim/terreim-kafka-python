@@ -1,5 +1,6 @@
 import uuid
 import app.interfaces.kafka_interface as ki
+import app.interfaces.metadata_interface as mi
 from app.helper.helper_functions import Helper
 
 class Encoder(Helper): 
@@ -7,6 +8,68 @@ class Encoder(Helper):
         super().__init__(data)
         self.data = data
         self.tag_buffer = b'\x00'
+
+    @staticmethod
+    def encode_record(record: mi.Record) -> bytes:
+        record_content = b''
+
+        record_content += Encoder._encode_int8(record.attributes)
+        record_content += Encoder._encode_signed_varint(record.timestamp_delta)
+        record_content += Encoder._encode_signed_varint(record.offset_delta)
+
+        if record.key is None:
+            record_content += Encoder._encode_signed_varint(-1)
+        else:
+            record_content += Encoder._encode_signed_varint(len(record.key))
+            record_content += record.key
+
+        if record.value is None:
+            record_content += Encoder._encode_signed_varint(-1)
+        else:
+            value_bytes = record.value if isinstance(record.value, bytes) else record.value.encode('utf-8')
+            record_content += Encoder._encode_signed_varint(len(value_bytes))
+            record_content += value_bytes
+        
+        record_content += Encoder._encode_varint(record.headers if isinstance(record.headers, int) else 0)
+        
+        return Encoder._encode_signed_varint(len(record_content)) + record_content
+    
+    @staticmethod
+    def encode_record_batch(batch: mi.RecordBatch) -> bytes:
+        batch_body = b''
+
+        batch_body += Encoder._encode_int32(batch.partition_leader_epoch)
+        batch_body += Encoder._encode_int8(batch.magic_byte)
+
+        crc_offset = len(batch_body)
+        batch_body += b'\x00\x00\x00\x00'
+
+        batch_body += Encoder._encode_int16(batch.attributes)
+        batch_body += Encoder._encode_int32(batch.last_offset_delta)
+        batch_body += Encoder._encode_int64(batch.timestamp_start)
+        batch_body += Encoder._encode_int64(batch.timestamp_end)
+        batch_body += Encoder._encode_int64(batch.producer_id)
+        batch_body += Encoder._encode_int16(batch.producer_epoch)
+        batch_body += Encoder._encode_int32(batch.base_sequence)
+
+        for record in batch.records:
+            record_bytes = Encoder._encode_record(record)
+            batch_body += record_bytes
+        
+        batch_body += Encoder._encode_int32(len(batch.records))
+
+        crc_data = batch_body[crc_offset + 4:]  
+        crc = Encoder._calculate_crc32(crc_data)
+        batch_body = batch_body[:crc_offset] + Encoder._encode_int32(crc) + batch_body[crc_offset + 4:]
+        
+        batch_length = len(batch_body)
+
+        result = b''
+        result += Encoder._encode_int64(batch.identifier.base_offset)
+        result += Encoder._encode_int32(batch_length)
+        result += batch_body
+        
+        return result
 
     def _encode_response_header(self) -> ki.ResponseHeader:
         """
@@ -287,7 +350,6 @@ class Encoder(Helper):
         dtp_response = self._encode_int32(message_size) + message
 
         return dtp_response
-    
 
     def encode(self):
         # self.encode_offset = 4 # 4 bytes of message_size
