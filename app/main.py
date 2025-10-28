@@ -58,7 +58,7 @@ def main():
                                             for partition in topic.partitions:
                                                 partitions.append(ki.ProducePartitionResponse(partition_id=partition.partition_index,
                                                                                             error_code=3,
-                                                                                            base_offset=-1,
+                                                                                            base_offset=0,
                                                                                             log_append_time=-1,
                                                                                             log_start_offset=-1,
                                                                                             errors_array_length=0,
@@ -75,7 +75,7 @@ def main():
 
                                                 partitions.append(ki.ProducePartitionResponse(partition_id=partition.partition_index,
                                                                                             error_code=error_code,
-                                                                                            base_offset=-1,
+                                                                                            base_offset=0,
                                                                                             log_append_time=-1,
                                                                                             log_start_offset=-1,
                                                                                             errors_array_length=0,
