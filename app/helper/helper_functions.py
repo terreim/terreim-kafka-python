@@ -59,7 +59,9 @@ class Helper():
     
     # --- Encode ---
     def _encode_bytes(self, int_data: int, byte_size: int) -> bytes:
-        bytes_data = int.to_bytes(int_data, byte_size, "big", signed=True)
+        if int_data < 0:
+            int_data = (1 << (byte_size * 8)) + int_data
+        bytes_data = int.to_bytes(int_data, byte_size, "big", signed=False)
         # self.encode_offset += byte_size
         return bytes_data
 
@@ -72,8 +74,8 @@ class Helper():
         return bytes(result)
     
     def _encode_signed_varint(self, value: int) -> bytes:
-        unsigned = (value << 1) ^ (value >> 31)
-        return self._encode_varint(unsigned)
+        zigzag = (value << 1) ^ (value >> 63) if value < 0 else value << 1
+        return self._encode_varint(zigzag)
     
     def _encode_int8(self, int_data: int) -> bytes: # 1 bytes
         bytes_data = self._encode_bytes(int_data, 1)
