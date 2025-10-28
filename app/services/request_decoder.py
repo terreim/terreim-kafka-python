@@ -104,7 +104,7 @@ class Decoder(Helper):
                     batch_bytes = self._read_bytes(record_batch_size)
                     # print(f"6.  Batch size: {len(batch_bytes)}. Offset is now at: {self.offset}. \n Bytes available left: {len(self.data) - self.offset}.")
                     
-                    batch_parser = RecordBatchParser(batch_bytes, is_metadata=False)
+                    batch_parser = RecordBatchParser(batch_bytes)
                     records_batches = batch_parser._initialize()
                     # print(f"7.  Offset is now at: {self.offset}. \n Bytes available left: {len(self.data) - self.offset}.")
                     

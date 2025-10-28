@@ -46,18 +46,27 @@ def main():
                                 case 0: 
                                     response_header = ki.ResponseHeader(correlation_id=request_object.header.correlation_id)
                                     error_code = 0 if request_object.header.api_version <= 11 else 35
+                                    
                                     topic_array = []
 
                                     for topic in request_object.topic_data:
                                         partitions = []
                                         topic_name = topic.topic_name
+                                        cache_topic_uuid = metadata_cache._find_topic_by_name(topic_name)
+
+                                        if cache_topic_uuid is None:
+                                            error_code = 3
+                                        else:
+                                            cache_partitions = metadata_cache._find_partitions_by_uuid(cache_topic_uuid)
+                                            partition_exists = any(p.partition_id == partition.partition_index for p in cache_partitions)
+                                            if not partition_exists:
+                                                error_code = 3    
+                                            else:
+                                                error_code = 0
 
                                         for partition in topic.partitions:
-                                            partition_index = partition.partition_index
-
-                                            partitions.append(ki.ProducePartitionResponse(partition_id=partition_index,
-                                                                                        #   error_code=0 if metadata_cache._find_topic_by_name(topic_name) else 3,
-                                                                                          error_code=3,
+                                            partitions.append(ki.ProducePartitionResponse(partition_id=partition.partition_index,
+                                                                                          error_code=error_code,
                                                                                           base_offset=-1,
                                                                                           log_append_time=-1,
                                                                                           log_start_offset=-1,

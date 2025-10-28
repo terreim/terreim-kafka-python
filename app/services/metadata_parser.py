@@ -2,10 +2,9 @@ import app.interfaces.metadata_interface as mi
 from app.helper.helper_functions import Helper
 
 class RecordBatchParser(Helper):
-    def __init__(self, data: bytes, is_metadata: bool = True):
+    def __init__(self, data: bytes):
         super().__init__(data)
         self.data = data
-        self.is_metadata = is_metadata
         self.record_batches = []
 
     def _parse_offset_and_length(self) -> mi.BatchIdentifier:
@@ -160,10 +159,8 @@ class RecordBatchParser(Helper):
         value_length = self._read_signed_varint()
         # print(f"Value length: {value_length}")
 
-        if self.is_metadata:
-            value = self._parse_record_value(value_length) if value_length != -1 else None
-        else:
-            value = self._read_bytes(value_length)
+        value = self._parse_record_value(value_length) if value_length != -1 else None
+        
 
         headers_count = self._read_varint()
         # Skipping headers parsing for now
