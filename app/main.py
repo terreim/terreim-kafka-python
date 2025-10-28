@@ -78,10 +78,11 @@ def main():
                                                     base_offset = 0
                                                     log_start_offset = 0
 
-                                                    log_path = f"/tmp/kraft-combined-logs/{topic_name}-{partition.partition_index}/00000000000000000000.log"
+                                                    log_path = f'/tmp/kraft-combined-logs/{topic_name}-{partition.partition_index}/00000000000000000000.log'
 
                                                     for record_batch in partition.records:
                                                         batch_bytes = Encoder.encode_record_batch(record_batch)
+                                                        print(f"Batch bytes: {batch_bytes}")
 
                                                         with open(log_path, 'ab') as f:
                                                             f.write(batch_bytes)
