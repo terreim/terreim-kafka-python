@@ -6,7 +6,7 @@ import os
 import app.interfaces.kafka_interface as ki
 from app.services.request_decoder import Decoder
 from app.services.response_encoder import Encoder
-from app.services.metadata_parser import MetadataCache
+from app.services.metadata_parser import MetadataCache, RecordBatchParser
 
 sel = selectors.DefaultSelector()
 
