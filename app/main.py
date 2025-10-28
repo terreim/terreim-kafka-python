@@ -81,7 +81,7 @@ def main():
                                                                                             error_code=error_code,
                                                                                             base_offset=base_offset,
                                                                                             log_append_time=-1,
-                                                                                            log_start_offset=0,
+                                                                                            log_start_offset=log_start_offset,
                                                                                             errors_array_length=0,
                                                                                             error_message=0))
 
