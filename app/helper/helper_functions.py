@@ -1,5 +1,5 @@
 import uuid
-import crc32c
+import google_crc32c
 
 class Helper():
     def __init__(self, data):
@@ -104,4 +104,4 @@ class Helper():
         return bytes_data
     
     def _calculate_crc32(self, data: bytes) -> int:
-        return crc32c.crc32c(data) & 0xffffffff
+        return google_crc32c.Checksum(data).crc32c
