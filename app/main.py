@@ -82,7 +82,7 @@ def main():
 
                                                     for record_batch in partition.records:
                                                         batch_bytes = Encoder.encode_record_batch(record_batch)
-                                                        print(f"Batch bytes: {batch_bytes}")
+                                                        print(f"Batch: {batch_bytes}")
 
                                                         with open(log_path, 'ab') as f:
                                                             f.write(batch_bytes)
