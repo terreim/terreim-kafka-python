@@ -96,7 +96,7 @@ class Decoder(Helper):
             for j in range(partition_array_length):
                 # print(f"4.  Offset is now at: {self.offset}. \n   Bytes available left: {len(self.data) - self.offset}.")
                 partition_index = self._read_int32()
-                record_batch_size = self._read_varint()
+                record_batch_size = self._read_varint() - 1
 
                 records_batches = []
                 if record_batch_size > 0:

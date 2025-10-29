@@ -62,6 +62,8 @@ class Encoder(Helper):
 
         crc_data = batch_body[crc_offset + 4:]  
         crc = helper._calculate_crc32(crc_data)
+        # print(f"CRC calculated over {len(crc_data)} bytes: {crc_data.hex()}")
+        # print(f"CRC result: {crc} (0x{crc:08x})")
         batch_body = batch_body[:crc_offset] + helper._encode_int32(crc) + batch_body[crc_offset + 4:]
         
         batch_length = len(batch_body)
