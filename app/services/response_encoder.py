@@ -38,7 +38,6 @@ class Encoder(Helper):
     @staticmethod
     def encode_record_batch(batch: mi.RecordBatch) -> bytes:
         helper = Helper(b'')
-
         batch_body = b''
 
         batch_body += helper._encode_int32(batch.partition_leader_epoch)
@@ -56,7 +55,7 @@ class Encoder(Helper):
         batch_body += helper._encode_int32(batch.base_sequence)
 
         batch_body += helper._encode_int32(len(batch.records))
-        
+
         for record in batch.records:
             record_bytes = Encoder.encode_record(record)
             batch_body += record_bytes
@@ -66,7 +65,6 @@ class Encoder(Helper):
         batch_body = batch_body[:crc_offset] + helper._encode_int32(crc) + batch_body[crc_offset + 4:]
         
         batch_length = len(batch_body)
-
         result = b''
         result += helper._encode_int64(batch.identifier.base_offset)
         result += helper._encode_int32(batch_length)
