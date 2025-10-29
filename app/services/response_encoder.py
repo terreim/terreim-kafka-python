@@ -55,11 +55,11 @@ class Encoder(Helper):
         batch_body += helper._encode_int16(batch.producer_epoch)
         batch_body += helper._encode_int32(batch.base_sequence)
 
+        batch_body += helper._encode_int32(len(batch.records))
+        
         for record in batch.records:
             record_bytes = Encoder.encode_record(record)
             batch_body += record_bytes
-        
-        batch_body += helper._encode_int32(len(batch.records))
 
         crc_data = batch_body[crc_offset + 4:]  
         crc = helper._calculate_crc32(crc_data)
