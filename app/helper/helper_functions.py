@@ -1,5 +1,5 @@
 import uuid
-import zlib
+import crc32c
 
 class Helper():
     def __init__(self, data):
@@ -101,8 +101,7 @@ class Helper():
     
     def _encode_boolean(self, bool_data: bool, byte_size: int) -> bytes:
         bytes_data = bool.to_bytes(bool_data, byte_size, "big")
-        # self.encode_offset += byte_size
         return bytes_data
     
     def _calculate_crc32(self, data: bytes) -> int:
-        return zlib.crc32(data) & 0xffffffff
+        return crc32c.crc32c(data) & 0xffffffff
