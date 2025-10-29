@@ -154,7 +154,7 @@ def main():
                                     
                                     for topic in request_object.topics:
                                         topic_uuid = metadata_cache._find_topic_by_name(topic.topic_name)
-                                        # print(f"Topic ID: {topic_uuid}")
+                                        print(f"Topic ID: {topic_uuid}")
                                         error_code = 0
                                         partitions = []
 
